@@ -16,6 +16,10 @@
     {% for pika_module in site.data.pikachu_roadmap.modules %}
       {% if pika_module.id == pika_module_id %}<a class="writeup-tag" href="{{ '/pikachu/' | relative_url }}#{{ include.post.pikachu_skill | uri_escape }}">{{ pika_module.title | escape }}</a>{% endif %}
     {% endfor %}
+  {% elsif include.post.tags contains 'sqli-labs' %}
+    <a class="writeup-tag" href="{{ '/sqli-labs/' | relative_url }}">sqli-labs</a>
+    {% assign sqli_less = include.post.sqli_lab | default: include.post.sqli_skill | default: include.post.challenge %}
+    {% if sqli_less %}<a class="writeup-tag" href="{{ '/sqli-labs/' | relative_url }}#{{ sqli_less | downcase | replace: '_', '-' | uri_escape }}">{{ sqli_less | escape }}</a>{% endif %}
   {% elsif include.post.tags contains 'bugku' %}
     <a class="writeup-tag" href="{{ '/bugku/' | relative_url }}">bugku</a>
   {% endif %}

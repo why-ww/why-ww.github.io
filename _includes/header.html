@@ -5,7 +5,9 @@
       <a href="{{ '/' | relative_url }}"{% if page.section == 'home' %} aria-current="page"{% endif %}>主页</a>
       <a href="{{ '/ctfhub/' | relative_url }}"{% if page.section == 'ctfhub' or page.tags contains 'ctfhub' %} aria-current="{% if page.tags contains 'ctfhub' %}location{% else %}page{% endif %}"{% endif %}>CTFHub</a>
       <a href="{{ '/pikachu/' | relative_url }}"{% if page.section == 'pikachu' or page.tags contains 'pikachu' %} aria-current="{% if page.tags contains 'pikachu' %}location{% else %}page{% endif %}"{% endif %}>Pikachu</a>
+      <a href="{{ '/sqli-labs/' | relative_url }}"{% if page.section == 'sqli-labs' or page.tags contains 'sqli-labs' %} aria-current="{% if page.tags contains 'sqli-labs' %}location{% else %}page{% endif %}"{% endif %}>sqli-labs</a>
       <a href="{{ '/bugku/' | relative_url }}"{% if page.section == 'bugku' or page.tags contains 'bugku' %} aria-current="{% if page.tags contains 'bugku' %}location{% else %}page{% endif %}"{% endif %}>bugku</a>
     </nav>
   </div>
 </header>
+

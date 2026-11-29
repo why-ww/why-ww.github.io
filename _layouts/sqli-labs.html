@@ -1,0 +1,108 @@
+---
+layout: default
+---
+<link rel="stylesheet" href="{{ '/assets/css/sqli-labs.css' | relative_url }}?v={{ site.time | date: '%s' }}">
+{% assign sqli_posts = site.posts | where_exp: 'post', "post.tags contains 'sqli-labs'" %}
+
+<section class="sqli-lab" data-sqli-lab aria-label="sqli-labs SQL 注入实验路线">
+  <header class="sqli-hero">
+    <div class="sqli-hero-copy">
+      <span class="sqli-eyebrow">SQL INJECTION TRAINING MAP</span>
+      <h1>sqli-labs 注入实验路线</h1>
+      <p>把 65 个 Less 按学习阶段整理。先判断输入进入 SQL 的位置，再确认闭合方式、回显条件和可用技术，最后把每一关沉淀成可复习的 Writeup。</p>
+    </div>
+    <div class="sqli-overall" aria-label="整体进度">
+      <div><span>整体进度</span><strong data-progress-count>0 / 65</strong></div>
+      <div class="sqli-progress-track"><i data-progress-bar></i></div>
+      <small data-progress-percent>0%</small>
+    </div>
+  </header>
+
+  <div class="sqli-toolbar" aria-label="关卡筛选">
+    <label class="sqli-search">
+      <span aria-hidden="true">⌕</span>
+      <span class="sqli-sr-only">搜索关卡</span>
+      <input type="search" data-search placeholder="搜索 Less 编号，例如 Less-8" autocomplete="off">
+    </label>
+    <div class="sqli-filters" role="group" aria-label="完成状态">
+      <button type="button" class="is-active" data-filter="all">全部</button>
+      <button type="button" data-filter="open">待学习</button>
+      <button type="button" data-filter="done">已完成</button>
+    </div>
+  </div>
+
+  <div class="sqli-layout">
+    <main class="sqli-main">
+      <div class="sqli-phase-list" data-phase-list></div>
+      <p class="sqli-empty" data-empty hidden>没有找到符合条件的关卡。</p>
+    </main>
+
+    <aside class="sqli-sidebar">
+      <section class="sqli-current" aria-live="polite">
+        <div class="sqli-current-heading">
+          <span>当前关卡</span>
+          <b data-current-status>待学习</b>
+        </div>
+        <strong class="sqli-current-less" data-current-less>Less-1</strong>
+        <h2 data-current-phase>基础 GET 注入</h2>
+        <p data-current-description>从最直观的 GET 参数开始，练习判断注入点、闭合字符和页面回显。</p>
+        <dl>
+          <div><dt>学习阶段</dt><dd data-current-range>Less-1 ～ Less-10</dd></div>
+          <div><dt>建议重点</dt><dd data-current-focus>闭合方式 · 回显 · 联合查询</dd></div>
+          <div><dt>实验环境</dt><dd>sqli-labs 本地靶场</dd></div>
+        </dl>
+        <a class="sqli-read is-disabled" data-current-link href="#">尚未发布 Writeup</a>
+      </section>
+
+      <section class="sqli-note">
+        <span class="sqli-note-label">每关复盘顺序</span>
+        <ol>
+          <li>入口在哪里，参数怎样传递</li>
+          <li>原 SQL 语句可能是什么结构</li>
+          <li>为什么这个闭合与 Payload 有效</li>
+          <li>如何修复，怎样避免同类问题</li>
+        </ol>
+      </section>
+    </aside>
+  </div>
+
+  <section class="sqli-footer-grid">
+    <article>
+      <span>学习方式</span>
+      <h2>编号推进，技术归纳</h2>
+      <p>页面按 Less 顺序保留原靶场节奏，同时用阶段颜色帮你看出知识跨度。以后写完文章，只需添加标签和关卡字段，进度会自动更新。</p>
+    </article>
+    <article>
+      <span>Writeup 建议字段</span>
+      <h2><code>sqli_lab: less-1</code></h2>
+      <p>文章使用 <code>tags: [sqli-labs]</code>，再写明对应关卡。发布后本页会自动把关卡标记为完成并链接到文章。</p>
+    </article>
+    <article>
+      <span>相关专区</span>
+      <nav>
+        <a href="{{ '/pikachu/' | relative_url }}">Pikachu 漏洞实验路线</a>
+        <a href="{{ '/ctfhub/' | relative_url }}">CTFHub 学习技能树</a>
+        <a href="{{ '/' | relative_url }}">返回博客主页</a>
+      </nav>
+    </article>
+  </section>
+
+  <p class="sqli-sr-only" role="status" data-live aria-live="polite"></p>
+</section>
+
+<noscript>
+  <section class="sqli-noscript">
+    <h2>sqli-labs Writeup</h2>
+    <p>开启 JavaScript 可查看 65 关完整路线。已经发布的文章：</p>
+    <ul>{% for post in sqli_posts %}<li><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></li>{% else %}<li>尚未发布 sqli-labs Writeup。</li>{% endfor %}</ul>
+  </section>
+</noscript>
+
+{% capture json_lt %}\u003c{% endcapture %}
+<script type="application/json" id="sqli-posts">[
+{% for post in sqli_posts %}
+  {"less":{{ post.sqli_lab | default: post.sqli_skill | default: post.challenge | jsonify | replace: '<', json_lt }},"completed":{{ post.completed | jsonify }},"title":{{ post.title | jsonify | replace: '<', json_lt }},"url":{{ post.url | relative_url | jsonify | replace: '<', json_lt }},"date":{{ post.date | date: '%Y-%m-%d' | jsonify }}}{% unless forloop.last %},{% endunless %}
+{% endfor %}
+]</script>
+<script src="{{ '/assets/js/sqli-labs.js' | relative_url }}?v={{ site.time | date: '%s' }}" defer></script>
+
