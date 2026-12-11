@@ -576,3 +576,6 @@ a {
     }
 
 }
+
+/* Keep article light-surface contrast consistent across stylesheet entry points. */
+@import "article-contrast";

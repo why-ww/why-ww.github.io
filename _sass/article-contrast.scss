@@ -1,0 +1,152 @@
+/* Shared light surfaces in article bodies: pair every light background with dark text. */
+.post-content pre,
+.post-content .highlight,
+.post-content .highlighter-rouge {
+    background-color: #f0f2f6;
+    color: #24292f;
+}
+
+.post-content pre {
+    border-color: #b8c2cf;
+}
+
+.post-content pre code,
+.post-content .highlight code {
+    background-color: transparent;
+    color: #24292f;
+    text-shadow: none;
+}
+
+/* Reset inherited theme token colors before applying a high-contrast palette. */
+.post-content pre code *,
+.post-content .highlight code * {
+    color: inherit;
+    background-color: transparent;
+    text-shadow: none;
+}
+
+.post-content .highlight .c,
+.post-content .highlight .c1,
+.post-content .highlight .cm,
+.post-content .highlight .cp,
+.post-content .highlight .cs,
+.post-content .highlight .gh,
+.post-content .highlight .go,
+.post-content .highlight .gp {
+    color: #52606d;
+}
+
+.post-content .highlight .k,
+.post-content .highlight .kc,
+.post-content .highlight .kd,
+.post-content .highlight .kn,
+.post-content .highlight .kp,
+.post-content .highlight .kr,
+.post-content .highlight .kt,
+.post-content .highlight .o,
+.post-content .highlight .ow {
+    color: #7134a3;
+}
+
+.post-content .highlight .s,
+.post-content .highlight .s1,
+.post-content .highlight .s2,
+.post-content .highlight .sb,
+.post-content .highlight .sc,
+.post-content .highlight .sd,
+.post-content .highlight .se,
+.post-content .highlight .sh,
+.post-content .highlight .si,
+.post-content .highlight .sr,
+.post-content .highlight .ss,
+.post-content .highlight .sx,
+.post-content .highlight .gi {
+    color: #17633a;
+}
+
+.post-content .highlight .m,
+.post-content .highlight .mf,
+.post-content .highlight .mh,
+.post-content .highlight .mi,
+.post-content .highlight .mo,
+.post-content .highlight .il,
+.post-content .highlight .na,
+.post-content .highlight .nb,
+.post-content .highlight .nc,
+.post-content .highlight .nf,
+.post-content .highlight .nn,
+.post-content .highlight .no,
+.post-content .highlight .nt,
+.post-content .highlight .nv,
+.post-content .highlight .vc,
+.post-content .highlight .vg,
+.post-content .highlight .vi,
+.post-content .highlight .bp {
+    color: #145da0;
+}
+
+.post-content .highlight .err,
+.post-content .highlight .gd,
+.post-content .highlight .gr,
+.post-content .highlight .gt {
+    color: #a12632;
+    background-color: transparent;
+}
+
+.post-content table {
+    background-color: #ffffff;
+    color: #24292f;
+    border-color: #b8c2cf;
+}
+
+.post-content table th {
+    background-color: #e6ebf2;
+    color: #24292f;
+    border-color: #b8c2cf;
+}
+
+.post-content table td {
+    color: #24292f;
+    border-color: #b8c2cf;
+}
+
+.post-content table tr {
+    background-color: #ffffff;
+}
+
+.post-content table tr:nth-child(even) {
+    background-color: #f1f4f8;
+}
+
+.post-content table a,
+.post-content table a:visited {
+    color: #145da0;
+}
+
+.post-content table a:hover {
+    color: #0b467d;
+}
+
+.post-content table code {
+    background-color: #e2e8f0;
+    color: #24292f;
+}
+
+.post-content table pre code {
+    background-color: transparent;
+}
+
+/* Article headings and quotes embedded in a table must not inherit dark-page colors. */
+.post-content table h1,
+.post-content table h2,
+.post-content table h3,
+.post-content table h4,
+.post-content table h5,
+.post-content table h6 {
+    color: #24292f;
+}
+
+.post-content table blockquote {
+    background-color: #e6ebf2;
+    color: #364152;
+}
