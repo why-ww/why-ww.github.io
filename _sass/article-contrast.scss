@@ -1,8 +1,15 @@
 /* Blue-gray code panels complement the dark article theme. */
-.post-content pre {
-    background-color: #1c2735;
+/* Cover pre.highlight as well as nested Rouge wrappers, even with cached theme CSS. */
+.post-content pre,
+.post-content pre.highlight,
+.post-content .highlight,
+.post-content div.highlighter-rouge,
+.post-content figure.highlight {
+    background: #1c2735 !important;
     color: #dce5ef;
     border-radius: 10px;
+    color-scheme: dark;
+    scrollbar-color: #52647b #1c2735;
 }
 
 .post-content pre {
@@ -15,7 +22,7 @@
 /* Keep nested Rouge wrappers from showing square corners behind the panel. */
 .post-content div.highlighter-rouge,
 .post-content div.highlight {
-    background: transparent;
+    background: #1c2735 !important;
     border: 0;
     border-radius: 10px;
     box-shadow: none;
@@ -32,8 +39,8 @@
 
 .post-content pre code,
 .post-content .highlight code {
-    background-color: transparent;
-    color: #dce5ef;
+    background: transparent !important;
+    color: #dce5ef !important;
     text-shadow: none;
 }
 
@@ -176,3 +183,8 @@
     background-color: #e6ebf2;
     color: #364152;
 }
+
+/* Match the horizontal scrollbar to the code surface. */
+.post-content pre::-webkit-scrollbar { height: 10px; background: #1c2735; }
+.post-content pre::-webkit-scrollbar-thumb { background: #52647b; border: 2px solid #1c2735; border-radius: 10px; }
+.post-content pre::-webkit-scrollbar-corner { background: #1c2735; }
