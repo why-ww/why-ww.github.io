@@ -1,20 +1,46 @@
-/* Shared light surfaces in article bodies: pair every light background with dark text. */
-.post-content pre,
-.post-content .highlight,
-.post-content .highlighter-rouge {
-    background-color: #f0f2f6;
-    color: #24292f;
+/* Blue-gray code panels complement the dark article theme. */
+.post-content pre {
+    background-color: #1c2735;
+    color: #dce5ef;
+    border-radius: 10px;
 }
 
 .post-content pre {
-    border-color: #b8c2cf;
+    border: 1px solid #35465b;
+    padding: 16px 20px;
+    line-height: 1.65;
+    overflow-x: auto;
+}
+
+/* Keep nested Rouge wrappers from showing square corners behind the panel. */
+.post-content div.highlighter-rouge,
+.post-content div.highlight {
+    background: transparent;
+    border: 0;
+    border-radius: 10px;
+    box-shadow: none;
+}
+
+.post-content div.highlighter-rouge,
+.post-content figure.highlight {
+    margin: 25px 0;
+}
+
+.post-content .highlight pre {
+    margin: 0;
 }
 
 .post-content pre code,
 .post-content .highlight code {
     background-color: transparent;
-    color: #24292f;
+    color: #dce5ef;
     text-shadow: none;
+}
+
+.post-content pre code,
+.post-content .highlight code {
+    padding: 0;
+    border: 0;
 }
 
 /* Reset inherited theme token colors before applying a high-contrast palette. */
@@ -33,7 +59,7 @@
 .post-content .highlight .gh,
 .post-content .highlight .go,
 .post-content .highlight .gp {
-    color: #52606d;
+    color: #a1b1c5;
 }
 
 .post-content .highlight .k,
@@ -45,7 +71,7 @@
 .post-content .highlight .kt,
 .post-content .highlight .o,
 .post-content .highlight .ow {
-    color: #7134a3;
+    color: #c5adff;
 }
 
 .post-content .highlight .s,
@@ -61,7 +87,7 @@
 .post-content .highlight .ss,
 .post-content .highlight .sx,
 .post-content .highlight .gi {
-    color: #17633a;
+    color: #9bd6b0;
 }
 
 .post-content .highlight .m,
@@ -82,14 +108,14 @@
 .post-content .highlight .vg,
 .post-content .highlight .vi,
 .post-content .highlight .bp {
-    color: #145da0;
+    color: #91c7ff;
 }
 
 .post-content .highlight .err,
 .post-content .highlight .gd,
 .post-content .highlight .gr,
 .post-content .highlight .gt {
-    color: #a12632;
+    color: #ffacb4;
     background-color: transparent;
 }
 
