@@ -29,19 +29,34 @@ Less-13 的登录表单仍然执行数据库查询，但不再直接打印用户
 | 输入位置 | POST 表单字段 uname、passwd |
 | 查询上下文 | 单引号字符串，外层有括号 |
 | 页面反馈 | 正常字段回显被注释，保留成功与失败页面，以及失败分支的数据库错误。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 确认两项字段在查询里分别处于单引号与括号形成的上下文。
+把 `$labBase` 改成本地靶场地址，使用你已有的临时测试账号。示例中 `lab-wrong-password` 要与该账号的密码不同。 两次请求都使用 `POST`，提交表单字段 `uname` 和 `passwd`。
 
-2. 检查成功分支中被注释的字段输出，区分“不展示列值”与“没有页面反馈”。成功和失败仍有不同页面元素。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-13/"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=lab-wrong-password" "$labBase/Less-13/"
+```
 
-3. 检查失败分支，确认数据库错误仍可进入响应，因此异常处理是独立的风险点。
+2. **服务器返回**
 
-4. 修复复核覆盖正常登录、错误密码和数据库异常处理；确认页面只返回需要的业务结果。
+正确与错误密码分别走不同的图片分支。正常成功响应不显示数据列，失败分支仍会输出实际发生的数据库错误。
+
+3. **修复复核**
+
+以下查询用于已迁移为密码哈希的修复版，把用户名绑定到 `:username`。
+
+```sql
+SELECT id, password_hash FROM users WHERE username = :username LIMIT 1;
+```
+
+用单条固定查询按用户名取密码哈希。用查询异常的测试替身确认页面只返回通用错误。
 
 ## 分析与解答
 
@@ -66,7 +81,5 @@ Less-13 要同时观察输入上下文与异常通道。输出少了，并不表
 ## 参考源码
 
 [Less-13/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-13/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-13)

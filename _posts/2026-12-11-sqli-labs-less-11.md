@@ -29,19 +29,34 @@ Less-11 把入口从地址栏移到登录表单。POST 改变的是数据运输�
 | 输入位置 | POST 表单字段 uname、passwd |
 | 查询上下文 | 两个字段分别进入单引号字符串 |
 | 页面反馈 | 成功时显示用户名和密码，失败时输出数据库错误。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 从表单 method 和服务端读取代码确认字段位于请求体，而不是 GET 查询参数。字段名是 uname 和 passwd。
+把 `$labBase` 改成本地靶场地址，使用你已有的临时测试账号。示例中 `lab-wrong-password` 要与该账号的密码不同。 两次请求都使用 `POST`，提交表单字段 `uname` 和 `passwd`。
 
-2. 逐个追踪字段进入登录条件的位置，避免只审查用户名而忽略密码字段。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-11/"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=lab-wrong-password" "$labBase/Less-11/"
+```
 
-3. 检查登录后的输出，确认原始示例会把密码显示出来。即使修好注入，也不应把这种展示方式复制到真实系统。
+2. **服务器返回**
 
-4. 修复后使用专用测试账号检查正确密码、错误密码和缺失字段；确认失败时不泄露数据库异常，也不暴露账号秘密。
+正确密码进入成功分支，出现成功图片和账号字段。错误密码返回失败图片，查询若发生数据库异常，失败路径还会输出错误详情。
+
+3. **修复复核**
+
+以下查询用于已迁移为密码哈希的修复版，把用户名绑定到 `:username`。
+
+```sql
+SELECT id, password_hash FROM users WHERE username = :username LIMIT 1;
+```
+
+上线前改为按绑定的用户名取密码哈希，再用 `password_verify()` 校验。核对页面和日志均无明文密码。
 
 ## 分析与解答
 
@@ -66,7 +81,5 @@ Less-11 的新知识是请求体入口。安全检查要跟着数据走，而不
 ## 参考源码
 
 [Less-11/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-11/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-11)

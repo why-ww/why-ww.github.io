@@ -29,19 +29,30 @@ Less-30 延续 Less-29 的双路径解析设计，主要改变数据库端的字
 | 输入位置 | login.php 的 GET 参数 id 与原始查询字符串 |
 | 查询上下文 | 业务取得的 id 由双引号包裹后进入 SQL |
 | 页面反馈 | login.php 显示查询字段或错误；index.php 的错误输出行为与其不完全相同。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 分别阅读 index.php 与 login.php，确认模拟过滤逻辑位于后者，不能只按目录标题描述行为。
+把 `$labBase` 改成本地靶场地址，用一个已知存在的测试编号分别访问两个入口。两条请求都只发送一个合法编号。
 
-2. 检查原始查询字符串的校验路径与框架参数的业务路径，判断是否存在同一个请求被不同规则解释的问题。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+curl.exe -i "$labBase/Less-30/index.php?id=1"
+curl.exe -i "$labBase/Less-30/login.php?id=1"
+```
 
-3. 继续追踪业务值，确认它被双引号包裹。解析层问题与数据库字符串上下文是两个独立层次。
+2. **服务器返回**
 
-4. 修复复核应拒绝歧义参数，确认失败路径停止执行，并检查最终查询使用的正是通过验证的绑定值。
+命中记录时可以看到账号字段。页面的 Query String 提示展示传入的查询字符串。`index.php` 的详细数据库错误输出被注释，`login.php` 仍有错误输出。
+
+3. **修复复核**
+
+在修复版本的参数解析测试里覆盖单一合法值、缺失值和重复字段。对重复字段直接返回输入错误，再检查数据库查询没有执行。合法编号使用同一个校验后的值绑定到模板。
+
+```sql
+SELECT username FROM users WHERE id = :id LIMIT 1;
+```
 
 ## 分析与解答
 
@@ -66,7 +77,5 @@ Less-30 延续 Less-29 的双路径解析设计，主要改变数据库端的字
 ## 参考源码
 
 [Less-30/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-30/index.php) · [Less-30/login.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-30/login.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-30)

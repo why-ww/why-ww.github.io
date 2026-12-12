@@ -29,19 +29,36 @@ Less-21 在 Cookie 场景中加入 Base64 编码。编码改变外观，不改�
 | 输入位置 | Cookie 中的 uname，先进行 Base64 解码 |
 | 查询上下文 | 解码结果进入单引号字符串，外层还有括号 |
 | 页面反馈 | Cookie 查询分支显示账号字段，失败时可能返回数据库错误。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 顺着 Cookie 从设置到回传的流程，区分传输表示与业务值。Base64 只是可逆的表示方式。
+把 `$labBase` 改成本地靶场地址。先用临时账号登录，将服务器设置的 Cookie 保存到临时文件，再用同一份 Cookie 发送普通的页面请求。
 
-2. 确认查询使用的是解码结果，并检查其外层还有字符串定界和括号。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+$labCookieJar = [IO.Path]::GetTempFileName()
+curl.exe -i -c "$labCookieJar" --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-21/"
+curl.exe -i -b "$labCookieJar" "$labBase/Less-21/"
+Remove-Item -LiteralPath $labCookieJar
+```
 
-3. 把编码有效性与 SQL 安全性分开：合法 Base64 不等于可信用户名，解码成功也不等于内容适合拼接 SQL。
+2. **服务器返回**
 
-4. 修复复核应覆盖非法编码、空值、解码后的长度限制和正常会话；无效编码直接拒绝，不继续进入查询。
+登录成功后可在响应头看到 `Set-Cookie`。`uname` 保存用户名的 Base64 表示。Base64 可用于编码，也可还原为原文。 第二次请求带上服务器签发的 Cookie，匹配记录时正文显示账号字段。去掉 Cookie 访问时，页面回到表单路径。
+
+3. **修复复核**
+
+修复版由服务器会话确定用户 ID，然后将它绑定到查询。
+
+```sql
+SELECT username FROM users WHERE id = :session_user_id LIMIT 1;
+```
+
+分别检查有效、退出后和缺失会话三种情况。只有有效会话能进入账号页面，响应只显示页面需要的字段。
 
 ## 分析与解答
 
@@ -66,7 +83,5 @@ Less-21 的核心是审查解码后的数据流。编码层不能替代输入校
 ## 参考源码
 
 [Less-21/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-21/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-21)

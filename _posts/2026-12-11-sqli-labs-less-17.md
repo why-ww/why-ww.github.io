@@ -29,19 +29,33 @@ Less-17 不只是登录查询。程序先找出用户，再用提交的密码执
 | 输入位置 | POST 字段 uname、passwd |
 | 查询上下文 | 用户名经过 check_input；密码直接进入 UPDATE 的单引号值位置 |
 | 页面反馈 | 先查询用户名，匹配后执行更新；更新错误可能直接显示。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 区分前后两次数据库操作：第一次是查找用户名，第二次是更新密码。不能只检查最先出现的 SELECT。
+把 `$labBase` 改成本地靶场地址。只用可重置的临时账号，因为这次正常请求会更新该账号的密码。
 
-2. 对比字段处理：uname 经过 check_input，passwd 直接读取。风险审查需要逐字段进行，不能因存在一个过滤函数就判断整页安全。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "临时测试用户名"
+$labNewPass = Read-Host "本次测试的新密码"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labNewPass" "$labBase/Less-17/"
+```
 
-3. 检查更新代码所在分支，确认只有前面的用户查询满足条件才会走到这里。业务前提决定代码路径。
+2. **服务器返回**
 
-4. 修复后的回归应使用专用测试账号，确认只有当前授权账号能够改密，失败请求不修改数据，并检查错误处理。
+用户名匹配时进入更新分支，页面显示该分支的图片。数据库更新出错时，该分支还能显示内部错误。要确认密码是否真正改变，再用临时账号验证新密码有效。
+
+3. **修复复核**
+
+在修复版本中，先确认会话身份并校验旧密码，再绑定新密码哈希和会话里的用户 ID。
+
+```sql
+UPDATE users SET password_hash = :new_hash WHERE id = :session_user_id;
+```
+
+核对成功请求只改变该测试账号。旧密码错误时不执行更新。
 
 ## 分析与解答
 
@@ -66,7 +80,5 @@ Less-17 的核心是沿完整业务流程追踪每一次数据库调用，尤其
 ## 参考源码
 
 [Less-17/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-17/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-17)

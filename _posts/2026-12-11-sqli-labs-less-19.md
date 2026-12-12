@@ -29,19 +29,33 @@ Less-19 与 Less-18 的代码组织相近，主要变化是记录来源页面的
 | 输入位置 | HTTP 请求头 Referer |
 | 查询上下文 | 认证成功后进入 referers 表 INSERT 的单引号字段 |
 | 页面反馈 | 成功路径显示来源信息，数据库写入错误可能直接输出。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 确认读取的是 HTTP_REFERER，而不是 User-Agent。变量名相似不代表数据来源相同。
+把 `$labBase` 改成本地靶场地址，使用临时测试账号提交正常登录。通过请求头指定普通的 `Referer` 值。
 
-2. 继续跟踪到来源日志的 INSERT，明确这是写入日志字段的场景，不是普通用户编号查询。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+curl.exe -i -H 'Referer: http://localhost/lab-entry/' --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-19/"
+```
 
-3. 核对写入发生在认证分支之后，分别审查登录输入和来源信息的处理。
+2. **服务器返回**
 
-4. 修复复核应包含正常来源、缺失来源与过长来源，确认缺失值不会造成异常，写入值不会改变查询结构。
+认证成功后走日志写入分支，正文显示 `Your Referer is: http://localhost/lab-entry/`。认证失败不会进入该次日志写入分支。
+
+3. **修复复核**
+
+以下是修复版日志表的示例，把请求头的值作为独立参数写入。
+
+```sql
+INSERT INTO request_log (referer) VALUES (:referer);
+```
+
+用同一个正常请求核对日志值，再省略 `Referer`，核对缺失值得到一致处理。数据库写入异常只记在服务端，登录响应不展示密码或数据库错误。
 
 ## 分析与解答
 
@@ -66,7 +80,5 @@ Less-19 把同一个信任边界问题应用到来源日志：来自客户端的
 ## 参考源码
 
 [Less-19/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-19/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-19)

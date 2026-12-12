@@ -29,19 +29,34 @@ Less-14 容易与 Less-12 混淆，因为两者都先给变量添加双引号。
 | 输入位置 | POST 表单字段 uname、passwd |
 | 查询上下文 | 双引号字符串；查询条件没有 Less-12 的外层括号 |
 | 页面反馈 | 不直接展示用户名密码，失败分支仍输出数据库错误。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 从字段读取到变量加工逐行核对，确认双引号是程序添加的。
+把 `$labBase` 改成本地靶场地址，使用你已有的临时测试账号。示例中 `lab-wrong-password` 要与该账号的密码不同。 两次请求都使用 `POST`，提交表单字段 `uname` 和 `passwd`。
 
-2. 对照 Less-12 的查询模板，确认本关没有相同的括号结构，不能从其他关卡标题推断。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-14/"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=lab-wrong-password" "$labBase/Less-14/"
+```
 
-3. 检查结果处理，发现正常字段输出已注释，而失败路径仍打印数据库错误。
+2. **服务器返回**
 
-4. 修复后验证所有正常输入都通过参数绑定，不依赖手工引号；异常响应不再展示内部数据库信息。
+成功和失败使用不同图片，不展示正常查询列。实际数据库异常会在失败路径显示。
+
+3. **修复复核**
+
+以下查询用于已迁移为密码哈希的修复版，把用户名绑定到 `:username`。
+
+```sql
+SELECT id, password_hash FROM users WHERE username = :username LIMIT 1;
+```
+
+使用占位符后，分别用正确密码、错误密码以及缺少密码的表单验证，确认失败不带数据库细节。
 
 ## 分析与解答
 
@@ -66,7 +81,5 @@ Less-14 的重点是准确区分双引号与括号。相似标题不能代替源
 ## 参考源码
 
 [Less-14/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-14/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-14)

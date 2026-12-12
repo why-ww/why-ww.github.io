@@ -29,19 +29,36 @@ Less-22 仍然使用编码 Cookie，但解码后的值先被程序添加双引�
 | 输入位置 | Cookie 中的 uname，Base64 解码后使用 |
 | 查询上下文 | 解码值由双引号包裹，没有 Less-21 的外层括号 |
 | 页面反馈 | 返回账号字段，数据库失败可能显示详细错误。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 区分原始 Cookie、解码变量和添加引号后的变量，明确数据库使用的是最后一层加工结果。
+把 `$labBase` 改成本地靶场地址。先用临时账号登录，将服务器设置的 Cookie 保存到临时文件，再用同一份 Cookie 发送普通的页面请求。
 
-2. 对照 Less-21，记录本关使用双引号而且没有同样的外层括号。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+$labCookieJar = [IO.Path]::GetTempFileName()
+curl.exe -i -c "$labCookieJar" --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-22/"
+curl.exe -i -b "$labCookieJar" "$labBase/Less-22/"
+Remove-Item -LiteralPath $labCookieJar
+```
 
-3. 检查账号结果和异常输出，确认编码没有减少敏感字段的展示，也没有改变异常泄露问题。
+2. **服务器返回**
 
-4. 修复复核覆盖解码失败、会话过期和普通业务访问，并确认固定 SQL 模板不再手动拼接引号。
+登录成功后可在响应头看到 `Set-Cookie`。`uname` 保存用户名的 Base64 表示。Base64 可用于编码，也可还原为原文。 第二次请求带上服务器签发的 Cookie，匹配记录时正文显示账号字段。去掉 Cookie 访问时，页面回到表单路径。
+
+3. **修复复核**
+
+修复版由服务器会话确定用户 ID，然后将它绑定到查询。
+
+```sql
+SELECT username FROM users WHERE id = :session_user_id LIMIT 1;
+```
+
+分别检查有效、退出后和缺失会话三种情况。只有有效会话能进入账号页面，响应只显示页面需要的字段。
 
 ## 分析与解答
 
@@ -66,7 +83,5 @@ Less-22 要把编码、引号上下文与身份认证分开理解。三者分别
 ## 参考源码
 
 [Less-22/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-22/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-22)

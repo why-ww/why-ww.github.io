@@ -29,19 +29,34 @@ Less-15 不再直接显示数据库列值或错误，但登录成功与失败仍
 | 输入位置 | POST 表单字段 uname、passwd |
 | 查询上下文 | 单引号字符串 |
 | 页面反馈 | 成功与失败使用不同页面图片，用户名密码和数据库错误输出均被注释。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 确认后端使用单引号拼接两个表单字段，没有引入参数绑定。
+把 `$labBase` 改成本地靶场地址，使用你已有的临时测试账号。示例中 `lab-wrong-password` 要与该账号的密码不同。 两次请求都使用 `POST`，提交表单字段 `uname` 和 `passwd`。
 
-2. 阅读结果分支，观察图片差异来自是否取得结果行。图片也是响应内容，并不只有文字才算反馈。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-15/"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=lab-wrong-password" "$labBase/Less-15/"
+```
 
-3. 核对详细错误和字段输出都已注释，避免把这关误记为普通报错回显题。
+2. **服务器返回**
 
-4. 在修复版本中检查认证成功和失败的业务逻辑，同时通过代码审查确认用户输入始终作为绑定值。
+主页面以成功图片和失败图片区分登录状态，正文没有展示用户名、密码或数据库异常。
+
+3. **修复复核**
+
+以下查询用于已迁移为密码哈希的修复版，把用户名绑定到 `:username`。
+
+```sql
+SELECT id, password_hash FROM users WHERE username = :username LIMIT 1;
+```
+
+复核正确密码通过、错误密码无会话。检查登录成功由密码哈希校验决定，页面图片只负责展示。
 
 ## 分析与解答
 
@@ -66,7 +81,5 @@ Less-15 表明布尔反馈也可以藏在图片和页面布局里。修复重点
 ## 参考源码
 
 [Less-15/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-15/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-15)

@@ -29,19 +29,33 @@ Less-18 把关注点移到请求头。User-Agent 看起来像浏览器自动填�
 | 输入位置 | HTTP 请求头 User-Agent |
 | 查询上下文 | 认证成功后进入日志 INSERT 的单引号字段 |
 | 页面反馈 | 登录分支可能显示请求头信息，日志写入错误可输出数据库异常。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 读取请求头来源，确认程序从服务器变量取得 User-Agent。这里的服务器变量只是框架提供的读取接口，并不代表内容由服务器生成。
+把 `$labBase` 改成本地靶场地址，使用临时测试账号提交正常登录。通过请求头指定普通的 `User-Agent` 值。
 
-2. 区分账号查询和日志写入：表单字段经过检查，而请求头进入另一条 INSERT 路径。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+curl.exe -i -H 'User-Agent: LabBrowser/1.0' --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-18/"
+```
 
-3. 检查日志写入的位置，确认它依赖前面的认证分支；不能只看表单就忽略认证后的副作用。
+2. **服务器返回**
 
-4. 修复复核使用普通浏览器标识及空值、长度边界数据，确认日志内容被当作字符串保存，异常不会中断正常认证流程。
+认证成功后走日志写入分支，正文显示 `Your User Agent is: LabBrowser/1.0`。认证失败不会进入该次日志写入分支。
+
+3. **修复复核**
+
+以下是修复版日志表的示例，把请求头的值作为独立参数写入。
+
+```sql
+INSERT INTO request_log (user_agent) VALUES (:user_agent);
+```
+
+用同一个正常请求核对日志值，再省略 `User-Agent`，核对缺失值得到一致处理。数据库写入异常只记在服务端，登录响应不展示密码或数据库错误。
 
 ## 分析与解答
 
@@ -66,7 +80,5 @@ Less-18 要记住：客户端请求头不是可信元数据。后台日志写入
 ## 参考源码
 
 [Less-18/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-18/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-18)

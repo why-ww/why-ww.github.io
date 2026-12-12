@@ -29,19 +29,34 @@ Less-16 常被归入盲注学习阶段，但不能简单写成“页面完全没
 | 输入位置 | POST 表单字段 uname、passwd |
 | 查询上下文 | 双引号字符串，外层各有括号 |
 | 页面反馈 | 成功与失败图片不同；结果字段及数据库错误均不直接输出。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 核对变量先被双引号包裹，再进入带括号的查询条件。这个结构与 Less-15 不同。
+把 `$labBase` 改成本地靶场地址，使用你已有的临时测试账号。示例中 `lab-wrong-password` 要与该账号的密码不同。 两次请求都使用 `POST`，提交表单字段 `uname` 和 `passwd`。
 
-2. 阅读成功和失败分支的图片路径，确认页面确实保留可见区别。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-16/"
+curl.exe -i --data-urlencode "uname=$labUser" --data-urlencode "passwd=lab-wrong-password" "$labBase/Less-16/"
+```
 
-3. 将正常列值回显、错误回显、布尔反馈和时间信号分别记录，不用一个“盲注”标签概括全部行为。
+2. **服务器返回**
 
-4. 修复复核重点是参数绑定、正常认证结果与异常处理；任何关于时间信号的结论都需要额外测量。
+与 Less-15 一样，成功和失败使用不同图片，账号字段及数据库异常不直接显示。
+
+3. **修复复核**
+
+以下查询用于已迁移为密码哈希的修复版，把用户名绑定到 `:username`。
+
+```sql
+SELECT id, password_hash FROM users WHERE username = :username LIMIT 1;
+```
+
+检查账号查询走参数绑定，再用正确和错误的测试密码确认两个响应分支仍可区分。
 
 ## 分析与解答
 
@@ -66,7 +81,5 @@ Less-16 要学会按证据选择观察维度。标题描述不能覆盖源码中
 ## 参考源码
 
 [Less-16/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-16/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-16)

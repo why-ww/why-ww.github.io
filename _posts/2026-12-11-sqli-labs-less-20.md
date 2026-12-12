@@ -29,19 +29,36 @@ Less-20 的关键在于有无 Cookie 会选择不同代码分支。登录表单�
 | 输入位置 | Cookie 中的 uname |
 | 查询上下文 | Cookie 值直接进入用户名查询的单引号字符串 |
 | 页面反馈 | Cookie 分支显示账号字段并可能输出数据库错误；无 Cookie 时进入登录表单路径。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 先划分没有 uname Cookie 与已有 Cookie 的两条路径。否则容易一直分析登录表单而漏掉实际的数据入口。
+把 `$labBase` 改成本地靶场地址。先用临时账号登录，将服务器设置的 Cookie 保存到临时文件，再用同一份 Cookie 发送普通的页面请求。
 
-2. 检查登录成功后设置 Cookie 的代码，再检查下次请求读取它的位置，连接起跨请求的数据流。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "靶场测试用户名"
+$labPass = Read-Host "靶场测试密码"
+$labCookieJar = [IO.Path]::GetTempFileName()
+curl.exe -i -c "$labCookieJar" --data-urlencode "uname=$labUser" --data-urlencode "passwd=$labPass" "$labBase/Less-20/"
+curl.exe -i -b "$labCookieJar" "$labBase/Less-20/"
+Remove-Item -LiteralPath $labCookieJar
+```
 
-3. 审查 Cookie 查询，确认它没有复用前面表单字段的安全处理，而是直接进入 SQL 字符串。
+2. **服务器返回**
 
-4. 修复复核检查有效、过期和缺失会话，不以可改写的用户名 Cookie 作为身份凭据。
+登录成功后可在响应头看到 `Set-Cookie`。`uname` 保存用户名的普通文本表示。 第二次请求带上服务器签发的 Cookie，匹配记录时正文显示账号字段。去掉 Cookie 访问时，页面回到表单路径。
+
+3. **修复复核**
+
+修复版由服务器会话确定用户 ID，然后将它绑定到查询。
+
+```sql
+SELECT username FROM users WHERE id = :session_user_id LIMIT 1;
+```
+
+分别检查有效、退出后和缺失会话三种情况。只有有效会话能进入账号页面，响应只显示页面需要的字段。
 
 ## 分析与解答
 
@@ -66,7 +83,5 @@ Less-20 的重点是分支切换和跨请求信任。表单安全并不自动覆
 ## 参考源码
 
 [Less-20/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-20/index.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-20)

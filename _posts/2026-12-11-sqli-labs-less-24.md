@@ -29,19 +29,38 @@ Less-24 的输入不是在第一次提交时立即体现风险。用户名先被
 | 输入位置 | 注册用户名，经数据库保存和登录会话后进入改密流程 |
 | 查询上下文 | 改密时从会话取出的用户名再次拼入 UPDATE 条件 |
 | 页面反馈 | 注册、登录与改密分别处理结果；改密根据受影响行数显示成功或失败。 |
-| 文章依据 | 上游源码分析；不代表本地实操验收 |
 
 ## 测试过程
 
-以下按代码审查与修复复核顺序整理；页面行为来自源码分支分析，复核步骤不记为已执行结果。
+1. **发送的请求**
 
-1. 从注册处理文件追踪用户名的保存，确认入口处做过转义，但这只涉及当次写入语境。
+把 `$labBase` 改成你的本地靶场地址。三条请求依次注册、登录和改密。只使用可重置的临时账号，登录后把服务器设置的 Cookie 带到改密请求中。
 
-2. 继续阅读登录代码，确认查询到的用户名被放入会话。会话由服务器保存，不等于其中每个业务字符串都从未受用户影响。
+```powershell
+$labBase = 'http://localhost/sqli-labs'
+$labUser = Read-Host "未注册的临时用户名"
+$labPass = Read-Host "临时账号的密码"
+$labNewPass = Read-Host "与旧密码不同的新密码"
+$labCookieJar = [IO.Path]::GetTempFileName()
+curl.exe -i --data-urlencode "username=$labUser" --data-urlencode "password=$labPass" --data-urlencode "re_password=$labPass" --data "submit=Register" "$labBase/Less-24/login_create.php"
+curl.exe -i -c "$labCookieJar" --data-urlencode "login_user=$labUser" --data-urlencode "login_password=$labPass" --data "mysubmit=Login" "$labBase/Less-24/login.php"
+curl.exe -i -b "$labCookieJar" --data-urlencode "current_password=$labPass" --data-urlencode "password=$labNewPass" --data-urlencode "re_password=$labNewPass" --data "submit=Reset" "$labBase/Less-24/pass_change.php"
+Remove-Item -LiteralPath $labCookieJar
+```
 
-3. 在改密文件找到用户名的第二次使用，核对是否使用了参数绑定；同时审查当前密码与新密码的处理。
+2. **服务器返回**
 
-4. 修复复核应确认注册、登录、改密每一步都独立使用参数化查询，并用服务端用户 ID 限定改密对象。
+注册成功后页面提示返回登录页。登录成功后跳转到 `logged-in.php`。改密更新一条记录时显示 `Password successfully updated`；两次输入的新密码不一致时，页面会提示检查这两个字段。
+
+3. **修复复核**
+
+注册和登录分别绑定参数，改密阶段从服务端会话取得用户 ID。
+
+```sql
+UPDATE users SET password_hash = :new_hash WHERE id = :session_user_id;
+```
+
+用临时账号检查新密码可用、旧密码失效。再用错误旧密码提交一次，确认密码未改变。
 
 ## 分析与解答
 
@@ -66,7 +85,5 @@ Less-24 要沿注册、存储、登录和改密追踪数据生命周期。安全
 ## 参考源码
 
 [Less-24/index.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-24/index.php) · [Less-24/login_create.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-24/login_create.php) · [Less-24/login.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-24/login.php) · [Less-24/pass_change.php](https://github.com/Audi-1/sqli-labs/blob/e96f21776372c8613a7e565106e62bc01a59355e/Less-24/pass_change.php)
-
-本文依据上述固定提交版本整理。不同 PHP、MySQL 版本或靶场修改版可能有差异，应以实际部署源码和配置为准。
 
 [返回 SQLi-Labs 学习路线]({{ '/sqli-labs/' | relative_url }}#less-24)
