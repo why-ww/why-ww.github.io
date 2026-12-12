@@ -1,8 +1,11 @@
 [
   {
     "id": "agent",
-    "source": "https://github.com/bojieli/ai-agent-book/releases/download/latest/AI-Agents-in-Depth-zh-CN.pdf",
-    "bytes": 11084397
+    "release": "v3.1",
+    "edition": "v3.0",
+    "source": "https://github.com/bojieli/ai-agent-book/releases/download/v3.1/AI-Agents-in-Depth-zh-CN.pdf",
+    "bytes": 10215365,
+    "sha256": "43134d3bab25741c7da9ecf8821759c14abb0cb9d4704ba52b877a6d969e241c"
   },
   {
     "id": "infra",
