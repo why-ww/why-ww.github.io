@@ -164,7 +164,10 @@ async def main():
         await auto.wait_for_function("document.querySelector('.ai-local-reader').dataset.dirty==='false'")
         await auto.screenshot(path="local-reader-autosave-undo.png")
         # A remembered pre-upgrade file must not silently hide the new online edition.
-        saved_bytes = await auto.evaluate("""async () => Array.from(new Uint8Array(await (await window.__autoHandle.getFile()).arrayBuffer()))""")
+        saved_hash = await auto.evaluate("""async () => {
+          const bytes=await (await window.__autoHandle.getFile()).arrayBuffer();
+          return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
+        }""")
         await auto.evaluate("""async () => {
           const db=await new Promise((resolve,reject)=>{
             const r=indexedDB.open('ai-learning-local-pdfs',1);
@@ -183,11 +186,12 @@ async def main():
         assert "旧本地文件和批注已保留" in await auto.locator(".ai-pdf-status").inner_text()
         await auto.locator('[data-action="resume"]').click()
         await auto.wait_for_selector('.ai-local-reader[data-source="local"][data-ready="true"]',timeout=120000)
-        reopened_bytes = await auto.evaluate("""async () => {
+        reopened_hash = await auto.evaluate("""async () => {
           const dir=await navigator.storage.getDirectory(),h=await dir.getFileHandle('test-ai-autosave.pdf');
-          return Array.from(new Uint8Array(await (await h.getFile()).arrayBuffer()));
+          const bytes=await (await h.getFile()).arrayBuffer();
+          return Array.from(new Uint8Array(await crypto.subtle.digest("SHA-256",bytes)),x=>x.toString(16).padStart(2,"0")).join("");
         }""")
-        assert saved_bytes == reopened_bytes, "Upgrade changed the local annotated PDF"
+        assert saved_hash == reopened_hash, "Upgrade changed the local annotated PDF"
         print("PASS: upgrade defaults to official edition, old annotated file stays unchanged and can resume")
         await auto.close()
         print("PASS: autosave, uninterrupted text editing, persisted undo/redo, keyboard shortcuts, disable switch and manual save")
