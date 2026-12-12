@@ -6,44 +6,52 @@ on:
       - '.github/workflows/sync-ai-textbooks.yml'
 permissions:
   contents: write
+concurrency:
+  group: sync-ai-textbooks
+  cancel-in-progress: false
 jobs:
   sync:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v4
-      - name: Download official Chinese PDFs and licenses
+      - name: Download verified Agent v3.1 official PDF
         run: |
           python - <<'PY'
-          import urllib.request, pathlib, json
-          books = [
-            ("agent", "https://github.com/bojieli/ai-agent-book/releases/download/latest/AI-Agents-in-Depth-zh-CN.pdf", "https://raw.githubusercontent.com/bojieli/ai-agent-book/main/LICENSE"),
-            ("infra", "https://github.com/bojieli/ai-infra-book/releases/latest/download/AI-Infra-Book.pdf", "https://raw.githubusercontent.com/bojieli/ai-infra-book/main/LICENSE"),
-          ]
+          import urllib.request, pathlib, json, hashlib
           target = pathlib.Path("assets/books")
           target.mkdir(parents=True, exist_ok=True)
-          manifest = []
-          for slug, url, license_url in books:
-              request = urllib.request.Request(url, headers={"User-Agent": "AI-Learning-Lab"})
-              with urllib.request.urlopen(request, timeout=120) as response:
-                  data = response.read(90 * 1024 * 1024 + 1)
-              assert data.startswith(b"%PDF-"), "Not a PDF: " + slug
-              assert len(data) <= 90 * 1024 * 1024, "PDF exceeds repository size limit"
-              (target / (slug + ".pdf")).write_bytes(data)
-              with urllib.request.urlopen(license_url, timeout=30) as response:
-                  license_data = response.read()
-              (target / ("LICENSE-" + slug + ".txt")).write_bytes(license_data)
-              manifest.append({"id": slug, "source": url, "bytes":len(data)})
-              print("PDF", slug, len(data))
-          (target / "sources.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          url = "https://github.com/bojieli/ai-agent-book/releases/download/v3.1/AI-Agents-in-Depth-zh-CN.pdf"
+          expected = "43134d3bab25741c7da9ecf8821759c14abb0cb9d4704ba52b877a6d969e241c"
+          request = urllib.request.Request(url, headers={"User-Agent": "AI-Learning-Lab"})
+          with urllib.request.urlopen(request, timeout=120) as response:
+              data = response.read(90 * 1024 * 1024 + 1)
+          assert data.startswith(b"%PDF-"), "Not a PDF"
+          digest = hashlib.sha256(data).hexdigest()
+          assert digest == expected, "Official release checksum mismatch"
+          assert len(data) == 10215365, "Unexpected release size"
+          with urllib.request.urlopen("https://raw.githubusercontent.com/bojieli/ai-agent-book/v3.1/LICENSE", timeout=30) as response:
+              license_data = response.read()
+          # Replace the old online copy; preserve Infra and all user-local annotated files.
+          (target / "agent.pdf").write_bytes(data)
+          (target / "LICENSE-agent.txt").write_bytes(license_data)
+          manifest_path = target / "sources.json"
+          manifest = json.loads(manifest_path.read_text(encoding="utf-8"))
+          record = {"id": "agent", "release": "v3.1", "edition": "v3.0", "source": url,
+                    "bytes": len(data), "sha256": digest}
+          manifest = [record if item["id"] == "agent" else item for item in manifest]
+          if not any(item["id"] == "agent" for item in manifest):
+              manifest.insert(0, record)
+          manifest_path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+          print("VERIFIED", json.dumps(record))
           PY
-      - name: Save PDFs to repository
+      - name: Save verified PDF to repository
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add assets/books
+          git add assets/books/agent.pdf assets/books/LICENSE-agent.txt assets/books/sources.json
           if ! git diff --cached --quiet; then
-            git commit -m "Sync official Chinese AI textbook PDFs and source licenses"
+            git commit -m "Update Agent textbook to verified official v3.1 release"
             git pull --rebase origin main
             git push origin HEAD:main
           fi
