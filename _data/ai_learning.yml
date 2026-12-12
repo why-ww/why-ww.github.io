@@ -14,8 +14,11 @@ stages:
     source_label: "教材仓库"
     source_url: "https://github.com/bojieli/ai-agent-book"
     reading_url: "/lab/read/agent/"
-    pdf_url: "/assets/books/agent.pdf"
-    official_pdf_url: "https://github.com/bojieli/ai-agent-book/releases/download/latest/AI-Agents-in-Depth-zh-CN.pdf"
+    pdf_url: "/assets/books/agent.pdf?v=3.1-43134d3bab25"
+    pdf_release: "v3.1"
+    pdf_edition: "v3.0"
+    pdf_sha256: "43134d3bab25741c7da9ecf8821759c14abb0cb9d4704ba52b877a6d969e241c"
+    official_pdf_url: "https://github.com/bojieli/ai-agent-book/releases/download/v3.1/AI-Agents-in-Depth-zh-CN.pdf"
     web_url: "https://bojieli.github.io/ai-agent-book/astro/"
     modules:
       - title: "认识 Agent"

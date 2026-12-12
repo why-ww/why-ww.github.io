@@ -1,5 +1,5 @@
 """Browser check using a disposable OPFS PDF copy, never the user's desktop file."""
-import asyncio, json, os, re
+import asyncio, json, os, re, hashlib
 from playwright.async_api import async_playwright
 
 BASE = "https://why-ww.github.io"
@@ -14,6 +14,22 @@ async def main():
         await page.goto(BASE+"/lab/read/agent/?reader=local-v1", wait_until="domcontentloaded")
         await page.wait_for_selector('.ai-local-reader[data-ready="true"]',timeout=120000)
         await page.wait_for_function("document.querySelector('iframe').contentWindow.PDFViewerApplication.pdfDocument?.numPages > 0")
+        root = page.locator(".ai-local-reader")
+        assert await root.get_attribute("data-pdf-edition") == "v3.1"
+        pdf_url = await root.get_attribute("data-pdf")
+        assert "?v=3.1-" in pdf_url
+        response = await page.request.get(BASE + pdf_url)
+        assert response.status == 200
+        assert hashlib.sha256(await response.body()).hexdigest() == "43134d3bab25741c7da9ecf8821759c14abb0cb9d4704ba52b877a6d969e241c"
+        download = page.locator(".ai-reader-heading a[download]")
+        assert await download.get_attribute("href") == pdf_url
+        assert await page.locator('.ai-reader-heading a[href*="/releases/download/v3.1/"]').count() == 1
+        cover = await page.evaluate("""async () => {
+          const doc=document.querySelector('iframe').contentWindow.PDFViewerApplication.pdfDocument;
+          const page=await doc.getPage(1);return (await page.getTextContent()).items.map(x=>x.str).join(" ");
+        }""")
+        assert "3.0" in cover, cover
+        print("PASS: official v3.1 PDF checksum, v3.0 cover and matching download link")
         await page.evaluate("""async () => {
             const bytes=await (await fetch('/assets/books/agent.pdf')).arrayBuffer();
             const dir=await navigator.storage.getDirectory();
@@ -147,6 +163,32 @@ async def main():
         await auto.locator('[data-action="save"]').click()
         await auto.wait_for_function("document.querySelector('.ai-local-reader').dataset.dirty==='false'")
         await auto.screenshot(path="local-reader-autosave-undo.png")
+        # A remembered pre-upgrade file must not silently hide the new online edition.
+        saved_bytes = await auto.evaluate("""async () => Array.from(new Uint8Array(await (await window.__autoHandle.getFile()).arrayBuffer()))""")
+        await auto.evaluate("""async () => {
+          const db=await new Promise((resolve,reject)=>{
+            const r=indexedDB.open('ai-learning-local-pdfs',1);
+            r.onsuccess=()=>resolve(r.result);r.onerror=()=>reject(r.error);
+          });
+          await new Promise((resolve,reject)=>{
+            const tx=db.transaction('files','readwrite'),store=tx.objectStore('files');
+            const r=store.get('agent');
+            r.onsuccess=()=>{const entry=r.result;delete entry.edition;store.put(entry,'agent');};
+            tx.oncomplete=resolve;tx.onerror=()=>reject(tx.error);
+          });
+          db.close();
+        }""")
+        await auto.reload(wait_until="domcontentloaded")
+        await auto.wait_for_selector('.ai-local-reader[data-source="official"][data-ready="true"]',timeout=120000)
+        assert "旧本地文件和批注已保留" in await auto.locator(".ai-pdf-status").inner_text()
+        await auto.locator('[data-action="resume"]').click()
+        await auto.wait_for_selector('.ai-local-reader[data-source="local"][data-ready="true"]',timeout=120000)
+        reopened_bytes = await auto.evaluate("""async () => {
+          const dir=await navigator.storage.getDirectory(),h=await dir.getFileHandle('test-ai-autosave.pdf');
+          return Array.from(new Uint8Array(await (await h.getFile()).arrayBuffer()));
+        }""")
+        assert saved_bytes == reopened_bytes, "Upgrade changed the local annotated PDF"
+        print("PASS: upgrade defaults to official edition, old annotated file stays unchanged and can resume")
         await auto.close()
         print("PASS: autosave, uninterrupted text editing, persisted undo/redo, keyboard shortcuts, disable switch and manual save")
         assert not errors, errors

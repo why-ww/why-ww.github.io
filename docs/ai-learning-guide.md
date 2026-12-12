@@ -27,7 +27,11 @@
 - 阅读页有浏览器内预览、打开 PDF、下载 PDF、官方网页版和作者最新 PDF。
 - 不支持内嵌 PDF 的移动浏览器可点击“打开 PDF”或“官方网页版”。
 - CS146S 是课程，入口保留课程官网。
-- 更新快照：在 Actions 中运行 Sync official AI textbooks。原始许可证与来源记录在 assets/books 中。
+- Agent 统一采用官方 v3.1 正式发布的中文 PDF；官方说明其 PDF 与 v3.0 完全相同，书内版次仍标作 v3.0。
+- 站内在线阅读、下载和官方发布链接使用同一版本；PDF URL 带版本参数，避免缓存旧文件。
+- Actions 中的 Sync official AI textbooks 当前固定同步 Agent v3.1，并校验官方 SHA-256；Infra 保持原有快照。来源和校验记录在 assets/books/sources.json。
+- 后续升级需一起更新 _data/ai_learning.yml 中的 pdf_release、pdf_edition、pdf_url、official_pdf_url、pdf_sha256 以及同步工作流的下载 URL 和 SHA-256。
+- 更换官方教材版本后，阅读器优先展示新版在线教材。上次选过的本地文件仍可通过“继续上次本地文件”打开；不会覆盖、删除旧笔记，也不会把批注自动搬到新版的不同页码。下载新版后选择它，即可继续在新版中学习。
 
 ## 手工模板
 复制 docs/ai-learning-note-template.md 到 _posts/YYYY-MM-DD-主题.md，修改日期、标题和实验编号。

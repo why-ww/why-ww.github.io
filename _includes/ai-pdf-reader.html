@@ -1,5 +1,5 @@
-<section class="ai-reader ai-local-reader" data-book="{{ book.id }}" data-pdf="{{ book.pdf_url | relative_url }}" data-viewer="{{ '/assets/pdfjs/web/viewer.html' | relative_url }}" data-source="official" data-reader-version="autosave-v2">
-  <header class="ai-reader-heading"><div><a href="{{ '/lab/roadmap/' | relative_url }}">← 返回学习路线</a><h1>{{ book.title }}</h1><p>全屏阅读 · 高亮与文字批注 · 保存到你选择的本地 PDF</p></div><nav aria-label="教材阅读方式"><a href="{{ book.web_url }}" target="_blank" rel="noopener noreferrer">官方网页版 ↗</a><a href="{{ book.pdf_url | relative_url }}" download>下载教材 PDF ↓</a></nav></header>
+<section class="ai-reader ai-local-reader" data-book="{{ book.id }}" data-pdf-edition="{{ book.pdf_release }}" data-pdf="{{ book.pdf_url | relative_url }}" data-viewer="{{ '/assets/pdfjs/web/viewer.html' | relative_url }}" data-source="official" data-reader-version="edition-v3">
+  <header class="ai-reader-heading"><div><a href="{{ '/lab/roadmap/' | relative_url }}">← 返回学习路线</a><h1>{{ book.title }}</h1>{% if book.pdf_release %}<p class="ai-pdf-edition">官方 {{ book.pdf_release }} 发布版 · PDF 正文 {{ book.pdf_edition }}</p>{% endif %}<p>全屏阅读 · 高亮与文字批注 · 保存到你选择的本地 PDF</p></div><nav aria-label="教材阅读方式"><a href="{{ book.web_url }}" target="_blank" rel="noopener noreferrer">官方网页版 ↗</a><a href="{{ book.official_pdf_url }}" target="_blank" rel="noopener noreferrer">官方发布 PDF ↗</a><a href="{{ book.pdf_url | relative_url }}" download>下载教材 PDF ↓</a></nav></header>
   <div class="ai-pdf-workspace" id="pdf-workspace">
     <div class="ai-pdf-toolbar" role="toolbar" aria-label="PDF 本地阅读工具">
       <button type="button" data-action="open">选择本地 PDF</button>
@@ -21,5 +21,5 @@
   <noscript><p>阅读与本地批注需要启用 JavaScript。<a href="{{ book.pdf_url | relative_url }}">直接打开 PDF</a> · <a href="{{ book.web_url }}">官方网页版</a></p></noscript>
   <footer>教材来自 <a href="{{ book.source_url }}" target="_blank" rel="noopener noreferrer">作者原始仓库</a>。<a href="{{ '/assets/books/LICENSE-' | append: book.id | append: '.txt' | relative_url }}" target="_blank" rel="noopener noreferrer">原始许可证</a> · 阅读器使用 <a href="https://github.com/mozilla/pdf.js" target="_blank" rel="noopener noreferrer">Mozilla PDF.js</a>。</footer>
 </section>
-<link rel="stylesheet" href="{{ '/assets/css/ai-pdf-reader.css' | relative_url }}?v=autosave-v2">
-<script type="module" src="{{ '/assets/js/ai-pdf-reader.js' | relative_url }}?v=autosave-v2"></script>
+<link rel="stylesheet" href="{{ '/assets/css/ai-pdf-reader.css' | relative_url }}?v=edition-v3">
+<script type="module" src="{{ '/assets/js/ai-pdf-reader.js' | relative_url }}?v=edition-v3"></script>

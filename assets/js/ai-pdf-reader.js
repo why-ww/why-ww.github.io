@@ -7,6 +7,8 @@ if (root) {
   const input = root.querySelector(".ai-pdf-file-input");
   const buttons = Object.fromEntries([...root.querySelectorAll("[data-action]")].map(el => [el.dataset.action, el]));
   const book = root.dataset.book;
+  const edition = root.dataset.pdfEdition || "";
+  let rememberedEdition = "";
   const autoControl = root.querySelector(".ai-pdf-autosave input");
   const patchedManagers = new WeakSet();
   let uiManager = null, canUndo = false, canRedo = false;
@@ -108,7 +110,10 @@ if (root) {
     try {
       return await new Promise((resolve, reject) => {
         const request = db.transaction("files").objectStore("files").get(book);
-        request.onsuccess = () => resolve(request.result?.handle || null);
+        request.onsuccess = () => {
+          rememberedEdition = request.result?.edition || "";
+          resolve(request.result?.handle || null);
+        };
         request.onerror = () => reject(request.error);
       });
     } finally { db.close(); }
@@ -118,7 +123,7 @@ if (root) {
     try {
       await new Promise((resolve, reject) => {
         const tx = db.transaction("files", "readwrite");
-        tx.objectStore("files").put({ handle: nextHandle }, book);
+        tx.objectStore("files").put({ handle: nextHandle, edition }, book);
         tx.oncomplete = resolve;
         tx.onerror = () => reject(tx.error);
         tx.onabort = () => reject(tx.error || new Error("无法记住文件"));
@@ -409,10 +414,12 @@ if (root) {
       await ready;
       try { remembered = await recall(); } catch { /* Private modes may disable persistence. */ }
       updateButtons();
-      if (remembered && await permission(remembered, false)) await openHandle(remembered, false);
+      if (remembered && rememberedEdition === edition && await permission(remembered, false)) await openHandle(remembered, false);
       else {
         await openDocument(root.dataset.pdf);
-        if (remembered) setStatus("已记住上次的本地 PDF。点击“继续上次本地文件”并允许访问，即可继续阅读。");
+        if (remembered && rememberedEdition !== edition) {
+          setStatus("在线教材已更新至 " + edition + "。旧本地文件和批注已保留；如需阅读旧笔记，点击“继续上次本地文件”。学习新版可下载后选择新版 PDF。");
+        } else if (remembered) setStatus("已记住上次的本地 PDF。点击“继续上次本地文件”并允许访问，即可继续阅读。");
       }
     } catch (error) { report(error, "阅读器加载失败"); }
   })();
