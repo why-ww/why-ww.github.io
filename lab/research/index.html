@@ -1,0 +1,68 @@
+---
+layout: ai-lab
+title: 竞赛与研究
+ai_section: research
+permalink: /lab/research/
+sitemap: false
+---
+{% assign research_posts = site.posts | where_exp: 'post', "post.tags contains 'ai-research'" %}
+<div class="study-page">
+  <header class="study-banner" id="secagent">
+    <a href="{{ '/lab/' | relative_url }}#projects">← 项目实践</a>
+    <h1>SecAgent <span>信息安全智能体研究项目</span></h1>
+    <p>以参与智能体技术竞赛为长期目标，记录自主决策、上下文工程、工具调用、记忆管理、任务编排与评估方面的独立研究。</p>
+    <p>已发布 {{ research_posts.size }} 条研究记录。新建记录会打开 GitHub 草稿，请替换文件名中的 topic，填写标题并核对日期，检查内容后再公开提交。</p>
+  </header>
+  <div class="study-body">
+    <nav class="study-menu" aria-label="研究分类">
+      {% for group in site.data.ai_study.categories %}<a href="#{{ group.id }}">{{ group.title }}</a>{% endfor %}
+    </nav>
+    <div class="study-stack">
+    {% for group in site.data.ai_study.categories %}
+      {% assign records = research_posts | where: 'research_type', group.id %}
+      {% capture draft -%}---
+layout: ai-note
+title: "{{ group.title }} · 请填写主题"
+date: {{ site.time | date: '%Y-%m-%d' }} 00:00:00 +0800
+tags: [ai-learning, ai-research]
+ai_section: research
+research_type: {{ group.id }}
+---
+
+## 主题与来源
+
+{{ group.prompt }}
+
+## 核对与结果
+
+{{ group.check }}
+
+## 下一步
+
+下一次要验证什么？附公开来源或去除隐私信息后的记录。
+      {%- endcapture %}
+      <section class="study-group" id="{{ group.id }}" data-search="{{ group.title }} {{ group.prompt }} {% for record in records %}{{ record.title | escape }} {% endfor %}{% case group.id %}{% when 'events' %}腾讯云 黑客松 2027{% when 'papers' %}ReAct Reflexion{% when 'opensource' %}AI Agent 开源仓库{% when 'progress' %}SecAgent{% endcase %}">
+        <div class="study-group-head">
+          <h2>{{ group.title }} <small>{{ records.size }} 篇</small></h2>
+          <a class="study-new" href="https://github.com/why-ww/why-ww.github.io/new/main/_posts?filename={{ site.time | date: '%Y-%m-%d' }}-research-{{ group.id }}-topic.md&amp;value={{ draft | url_encode }}" target="_blank" rel="noopener">新建记录 ↗</a>
+        </div>
+        {% case group.id %}
+        {% when 'events' %}
+          <p>关注 2027 年腾讯云智能攻防挑战赛。报名时间、赛道和规则以当届公告为准。下方第三届页面供查阅往届信息。</p>
+          <div class="study-links"><a href="https://zc.tencent.com/competition" target="_blank" rel="noopener">腾讯赛事主页 ↗</a><a href="https://zc.tencent.com/competition/competitionHackathon?code=cha004" target="_blank" rel="noopener">第三届回顾 ↗</a></div>
+        {% when 'papers' %}
+          <p>建议从两篇论文开始。读 ReAct 时对照第一章的工具调用记录，读 Reflexion 时对照第九章的改动前后结果。</p>
+          <div class="study-links"><a href="https://arxiv.org/abs/2210.03629" target="_blank" rel="noopener">ReAct ↗</a><a href="https://arxiv.org/abs/2303.11366" target="_blank" rel="noopener">Reflexion ↗</a></div>
+        {% when 'opensource' %}
+          <p>从教材 v3.1 离线示例开始。先读入口文件，找出一条消息怎样进入下一轮，再核对最终输出。</p>
+          <div class="study-links"><a href="https://github.com/bojieli/ai-agent-book/tree/v3.1/chapter1/web-search-agent" target="_blank" rel="noopener">示例源码 ↗</a><a href="{{ '/lab/roadmap/' | relative_url }}#experiment-1">关联个人练习 →</a></div>
+        {% when 'progress' %}
+          <p>按实际研究结果记录 SecAgent 的版本变化，保留实验条件和局限。教材练习单独统计。</p>
+        {% else %}<p>{{ group.prompt }} {{ group.check }}</p>
+        {% endcase %}
+        {% for record in records %}<a class="study-entry" href="{{ record.url | relative_url }}"><time>{{ record.date | date: '%Y-%m-%d' }}</time>{{ record.title | escape }}</a>{% endfor %}
+      </section>
+    {% endfor %}
+    </div>
+  </div>
+</div>

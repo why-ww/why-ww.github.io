@@ -1,0 +1,46 @@
+<section class="study-review" id="review-{{ course_unit.chapter }}">
+  <h4>04　章节验收</h4>
+  <p>{{ chapter_plan.check }}</p>
+  <p class="study-personal">个人练习 {{ unit_done }} / {{ unit_tasks.size }}　·　官方选做 {{ official_count }} / {{ chapter_plan.labs.size }}　·　{% if mastery > 0 %}Lv.{{ mastery }} {% endif %}{{ site.data.ai_study.levels[mastery] }}</p>
+  {% if review %}
+    <a href="{{ review.url | relative_url }}">查看本章验收记录 →</a>
+    <a href="https://github.com/why-ww/why-ww.github.io/edit/main/{{ review.path }}" target="_blank" rel="noopener">更新自评与复现记录 ↗</a>
+    <p>编辑笔记开头的 mastery_level 和 official_done，提交后更新。</p>
+  {% else %}
+    {% capture review_body -%}---
+layout: ai-note
+title: "第 {{ course_unit.chapter }} 章 · {{ course_unit.title }}学习验收"
+date: {{ site.time | date: '%Y-%m-%d' }} 00:00:00 +0800
+tags: [ai-learning, ai-review]
+ai_section: roadmap
+review_chapter: {{ course_unit.chapter }}
+mastery_level: 0
+official_done: []
+# 等级 0 未自评，1 已理解，2 已复现，3 已掌握，4 可独立实现
+# 只填已复现的编号，可选 {% for lab in chapter_plan.labs %}"{{ lab.id }}" {% endfor %}
+---
+
+## 本章验收
+
+{{ chapter_plan.check }}
+
+## 官方实验
+
+记录实际复现的编号、输入和结果。只看过示例时，请说明尚未复现。
+
+## 自评依据
+
+我能独立完成哪些步骤？给出一次运行结果或一段自己的解释。
+
+## 下一步
+
+还需要查资料才能完成什么？
+    {%- endcapture %}
+    <div class="study-picker">
+      <label>我的等级 <select aria-label="第 {{ course_unit.chapter }} 章掌握等级">{% for label in site.data.ai_study.levels %}<option value="{{ forloop.index0 }}">{% if forloop.index0 > 0 %}Lv.{{ forloop.index0 }} · {% endif %}{{ label }}</option>{% endfor %}</select></label>
+      <span>已复现</span>{% for lab in chapter_plan.labs %}<label><input type="checkbox" value="{{ lab.id }}"> {{ lab.id }}</label>{% endfor %}
+      <a class="review-link" href="https://github.com/why-ww/why-ww.github.io/new/main/_posts?filename={{ site.time | date: '%Y-%m-%d' }}-agent-review-{{ course_unit.chapter }}.md&amp;value={{ review_body | url_encode }}" target="_blank" rel="noopener">生成验收笔记 ↗</a>
+    </div>
+    <p>选择只用于预填笔记。在 GitHub 补上依据并提交，博客发布后才会更新。笔记公开可见。</p>
+  {% endif %}
+</section>

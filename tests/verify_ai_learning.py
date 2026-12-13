@@ -58,10 +58,26 @@ def progress(home, route, count, active, next_id):
         assert home.select_one(".ov-next")["href"].endswith("#"+item["anchor"])
         assert route.select_one(".ref-primary")["href"] == "#"+item["anchor"]
     else:
-        assert "全部实验已完成" in home.get_text()
+        assert "个人练习已完成" in home.get_text()
 
 dest, home, route = build("initial")
 progress(home, route, 0, 0, ids[0])
+py_page = BeautifulSoup((dest / "lab/python/index.html").read_text(), "html.parser")
+research = BeautifulSoup((dest / "lab/research/index.html").read_text(), "html.parser")
+assert len(py_page.select(".study-topic pre")) == 10
+assert len(research.select(".study-group")) == 6
+assert len(route.select(".study-example")) == 20
+assert len(route.select(".study-picker")) == 10
+assert "0 / 20" in home.select_one(".study-strip").get_text()
+assert all(len(c.select("h4")) == 4 for c in route.select(".lab-chapter"))
+for a in route.select('a[href^="/lab/python/#"]'):
+    assert py_page.find(id=a["href"].split("#")[-1])
+for a in route.select(".review-link") + research.select(".study-new"):
+    q = urllib.parse.parse_qs(urllib.parse.urlparse(a["href"]).query)
+    meta = yaml.safe_load(q["value"][0].split("---",2)[1])
+    assert meta["layout"] == "ai-note"
+    assert "review_chapter" in meta or "research_type" in meta
+    assert "experiment_id" not in meta
 chapters = [1, 2, 4, 7, 3, 5, 6, 9, 10, 8]
 assert [x["id"] for x in route.select(".lab-chapter")] == [f"chapter-{n}" for n in chapters]
 assert [a["href"] for a in route.select("#agent .ref-track-unit")] == [f"#chapter-{n}" for n in chapters]
@@ -95,7 +111,21 @@ assert route.select_one(".ai-experiment-note")
 assert "编辑学习笔记" in route.get_text()
 note("completed-note", ids[0], "completed", "03")
 note("active-note", ids[1], "in_progress", "04")
+def study_fixture(name, meta):
+    values = dict(layout="ai-note", title=name, date="2020-01-07 12:00:00 +0800", **meta)
+    (source / "_posts" / f"2020-01-07-{name}.md").write_text("---\n"+yaml.safe_dump(values)+"---\n\nTest.\n",encoding="utf-8")
+study_fixture("review-example", dict(tags=["ai-learning", "ai-review"], review_chapter=1, mastery_level=3, official_done=["1-2"]))
+study_fixture("paper-example", dict(tags=["ai-learning", "ai-research"], research_type="papers"))
 dest, home, route = build("mixed")
+assert "1 / 20" in home.select_one(".study-strip").get_text()
+assert "1 / 10" in home.select_one(".study-strip").get_text()
+assert "Lv.3" in route.select_one("#chapter-1 .study-rating").get_text()
+assert len(route.select(".study-example small")) == 1
+assert route.select_one("#review-1 a").get_text().startswith("查看")
+research = BeautifulSoup((dest / "lab/research/index.html").read_text(), "html.parser")
+assert len(research.select(".study-entry")) == 1
+assert "paper-example" in research.select_one("#papers .study-entry").get_text()
+for f in (source / "_posts").glob("2020-01-07-*-example.md"): f.unlink()
 progress(home, route, 1, 1, ids[1])
 assert route.select_one(".ref-experiment.completed time").get_text(strip=True) == "2020-01-03"
 note_href = route.select_one(".ref-experiment.completed .ai-experiment-note")["href"]
@@ -114,5 +144,7 @@ assert "第 2 章" in home.select_one(".ov-next").get_text(strip=True)
 for e in experiments: e.update(status="completed", completed_at="2020-01-05")
 dest, home, route = build("completed")
 progress(home, route, len(ids), 0, None)
+assert "0 / 20" in home.select_one(".study-strip").get_text()
+assert "0 / 10" in home.select_one(".study-strip").get_text()
 assert "10 / 10 单元" in route.select_one("#agent .ref-progress").get_text(" ", strip=True)
 print("PASS: default state, draft note, latest note status, next task, note links, dates, 100% completion and PDF readers")

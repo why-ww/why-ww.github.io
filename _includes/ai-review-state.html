@@ -1,0 +1,8 @@
+{%- assign chapter_plan = site.data.ai_study.chapters | where: 'chapter', include.number | first -%}
+{%- assign review = ai_posts | where: 'review_chapter', include.number | first -%}
+{%- assign mastery = review.mastery_level | default: 0 | plus: 0 -%}
+{%- if mastery < 0 or mastery > 4 -%}{%- assign mastery = 0 -%}{%- endif -%}
+{%- assign official_count = 0 -%}
+{%- for selection in chapter_plan.labs -%}
+  {%- if review.official_done contains selection.id -%}{%- assign official_count = official_count | plus: 1 -%}{%- endif -%}
+{%- endfor -%}

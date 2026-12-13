@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
   <title>{% if page.title %}{{ page.title | escape }} · {% endif %}AI 工程学习实验室</title>
-  <style>{% include ai-lab-styles.html %}</style>
+  <style>{% include ai-lab-styles.html %}{% include ai-study-styles.html %}</style>
 </head>
 <body class="ai-page{% if page.ai_section == 'roadmap' %} reference-page{% endif %}">
   <svg class="ref-icon-defs" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>
@@ -39,6 +39,31 @@
     if (link && link.hash === location.hash) revealUnit();
   });
   revealUnit();
+  // Use the date of writing, even when the site was built weeks earlier.
+  var today = new Intl.DateTimeFormat('sv-SE', {timeZone:'Asia/Shanghai'}).format(new Date());
+  document.querySelectorAll('a.review-link,a.study-new,a.ai-write-note[href*="/new/"]').forEach(function(link) {
+    var draft = new URL(link.href);
+    var filename = draft.searchParams.get('filename');
+    var note = draft.searchParams.get('value');
+    if (!filename || !note) return;
+    draft.searchParams.set('filename', today + filename.slice(10));
+    draft.searchParams.set('value', note.replace(/^date: .{10} .+$/m, 'date: ' + today + ' 00:00:00 +0800')
+      .replace(/^# completed_at: .+$/m, '# completed_at: "' + today + '"'));
+    link.href = draft.toString();
+  });
+  document.querySelectorAll('.study-picker').forEach(function (box) {
+    var link = box.querySelector('.review-link');
+    var url = new URL(link.href), original = url.searchParams.get('value');
+    function fill() {
+      var ids = Array.from(box.querySelectorAll('input:checked'), function (item) { return item.value; });
+      var value = original.replace('mastery_level: 0', 'mastery_level: ' + box.querySelector('select').value)
+                          .replace('official_done: []', 'official_done: ' + JSON.stringify(ids));
+      url.searchParams.set('value', value);
+      link.href = url.toString();
+    }
+    box.addEventListener('change', fill);
+    fill();
+  });
   var form = document.querySelector('.ref-search');
   if (form) {
     var input = form.querySelector('input'), output = form.querySelector('output');
@@ -51,7 +76,7 @@
       });
       document.querySelectorAll('.lab-chapter').forEach(function (chapter) {
         if (query && !chapter.hasAttribute('data-before-search')) chapter.dataset.beforeSearch = chapter.open ? 'open' : 'closed';
-        chapter.hidden = !!query && !chapter.querySelector('.ref-experiment:not([hidden])');
+        chapter.hidden = !!query && !chapter.querySelector('[data-search]:not([hidden])');
         if (query) chapter.open = !chapter.hidden;
         else if (chapter.hasAttribute('data-before-search')) {
           chapter.open = chapter.dataset.beforeSearch === 'open';

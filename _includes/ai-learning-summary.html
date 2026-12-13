@@ -27,3 +27,15 @@
 {%- if next_experiment -%}
 {%- assign current_module = agent_stage.modules | where: 'chapter', next_experiment.chapter | first -%}
 {%- endif -%}
+
+{%- assign assessed = 0 -%}
+{%- assign mastered = 0 -%}
+{%- assign official_done_total = 0 -%}
+{%- assign official_total = 0 -%}
+{%- for module_item in agent_stage.modules -%}
+  {%- include ai-review-state.html number=module_item.chapter -%}
+  {%- if mastery > 0 -%}{%- assign assessed = assessed | plus: 1 -%}{%- endif -%}
+  {%- if mastery >= 3 -%}{%- assign mastered = mastered | plus: 1 -%}{%- endif -%}
+  {%- assign official_total = official_total | plus: chapter_plan.labs.size -%}
+  {%- assign official_done_total = official_done_total | plus: official_count -%}
+{%- endfor -%}

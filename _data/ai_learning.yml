@@ -5,7 +5,7 @@ stages:
     number: "01"
     title: "深入理解 AI Agent"
     status: "准备开始"
-    description: "先读一节，再完成对应练习。用模拟事件逐步搭建 SecAgent，练习查询、摘要、评估与恢复。"
+    description: "每章先看原理和官方实验，再做个人练习。把执行循环、上下文和评估方法用于自己的研究项目。"
     topics: [执行循环, 上下文, 工具调用, 评估]
     source_label: "教材仓库"
     source_url: "https://github.com/bojieli/ai-agent-book"
@@ -29,8 +29,8 @@ stages:
         goals: ["标清信息来源","对比完整与精简输入","识别缺失证据"]
       - chapter: 4
         title: "工具"
-        description: "让 SecAgent 根据问题读取本地模拟事件。程序负责校验参数，结果要能回到正确的一轮对话。"
-        output: "v0.1 · 只读事件查询"
+        description: "以本地模拟事件为例，按问题选择工具。程序负责校验参数，结果要能回到正确的一轮对话。"
+        output: "v0.1 · 工具接口与校验"
         goals: ["定义工具参数","处理空结果和错误","完成一次工具调用"]
       - chapter: 7
         title: "Agent 的评估"
@@ -40,7 +40,7 @@ stages:
       - chapter: 3
         title: "用户记忆和知识库"
         description: "把长期资料和本次任务分开。只让检索到的资料支持它能证明的结论。"
-        output: "v0.2 · 带出处的报告"
+        output: "v0.2 · 记忆与检索"
         goals: ["区分记忆与事实","检索本地资料","核对引用"]
       - chapter: 5
         title: "Coding Agent 与通用 Agent"
@@ -50,7 +50,7 @@ stages:
       - chapter: 6
         title: "交互与异步任务"
         description: "多条事件可能重复、乱序或延迟到达。让每条结果回到正确的任务。"
-        output: "v0.3 · 异步事件时间线"
+        output: "v0.3 · 异步任务与恢复"
         goals: ["统一事件格式","处理重复与乱序","支持取消与恢复"]
       - chapter: 9
         title: "Agent 的持续进化"
@@ -110,7 +110,7 @@ stages:
       - title: "监控、成本与规模化实践"
 
 dashboard:
-  subtitle: "按项目需要选读十章，跟着每章练习搭建 SecAgent。编号对应教材章节，练习由本站设计。"
+  subtitle: "按学习顺序读十章。官方实验沿用教材编号，个人练习使用小数编号，两者分别记录。"
   experiments:
     - id: "agent-ch01-e01"
       anchor: "experiment-1"
@@ -205,7 +205,7 @@ dashboard:
       status: "not_started"
       completed_at: ""
       note_url: ""
-      title: "给 SecAgent 加上停止条件"
+      title: "给执行循环加上停止条件"
       description: "设置轮次上限，保留每一步的结果"
       read: "执行环境与预算"
       steps: "把循环改成一次最多执行 3 轮。模拟一直要求读时间、正常回答和请求未知工具三种情况。把轮次、工具、状态、耗时与停止原因写入本地 JSONL。"
@@ -597,7 +597,7 @@ dashboard:
       status: "not_started"
       completed_at: ""
       note_url: ""
-      title: "验收 SecAgent v1.0"
+      title: "验收通用原型 v1.0"
       description: "用保留题完成一次独立评估"
       read: "综合项目与最终复盘"
       steps: "对冻结版本首次运行 3 道保留题，单独报告结果。打包模拟数据、运行说明、测试和一份示例报告。在干净环境重跑一次。"

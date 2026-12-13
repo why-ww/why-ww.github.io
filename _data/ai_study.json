@@ -1,0 +1,367 @@
+{
+  "chapters": [
+    {
+      "chapter": 1,
+      "focus": "遮住工具返回后，下一轮还知道什么？画出消息进入模型和结果返回程序的方向。",
+      "check": "关掉教材，给出一条两轮记录，指出谁发起调用、谁执行、程序为什么停。",
+      "py": "containers",
+      "labs": [
+        {
+          "id": "1-2",
+          "title": "离线回放一次工具调用",
+          "path": "chapter1/web-search-agent/README.md",
+          "hint": "先看 offline-demo。对照一次请求、返回和下一轮输入，无需密钥。"
+        },
+        {
+          "id": "1-1",
+          "title": "上下文消融",
+          "path": "chapter1/context/README.md",
+          "hint": "同一道题移除一个输入，观察结果和原先预测是否一致。"
+        }
+      ]
+    },
+    {
+      "chapter": 2,
+      "focus": "消息历史很长时，哪些内容必须保留？结合缓存和压缩解释你的选择。",
+      "check": "给出一段压缩前后的对话，指出一个不能丢失的事实和可能失效的缓存。",
+      "py": "api",
+      "labs": [
+        {
+          "id": "2-3",
+          "title": "缓存与前缀复用",
+          "path": "chapter2/kv-cache/README.md",
+          "hint": "比较两个请求实际复用的前缀长度。"
+        },
+        {
+          "id": "2-10",
+          "title": "上下文压缩",
+          "path": "chapter2/context-compression/README.md",
+          "hint": "选一条原始记录，核对摘要保留的事实。"
+        }
+      ]
+    },
+    {
+      "chapter": 4,
+      "focus": "工具描述要告诉模型什么？分别从调用时机、参数和返回值解释。",
+      "check": "为一个本地时间函数写参数约束，并解释什么情况下不应调用。",
+      "py": "validation",
+      "labs": [
+        {
+          "id": "4-1",
+          "title": "工具发现与选择",
+          "path": "chapter4/active-tool-discovery/README.md",
+          "hint": "从项目记录中找一次选择工具的依据。"
+        },
+        {
+          "id": "4-3",
+          "title": "比较多模态输入方式",
+          "path": "chapter4/multimodal-agent/README.md",
+          "hint": "看同一份图表经不同输入方式后丢失了哪些信息。"
+        }
+      ]
+    },
+    {
+      "chapter": 7,
+      "focus": "把目标、评分规则和测试数据分开，先定义一道题怎样才算完成。",
+      "check": "独立写一道题的判分规则，举一个结论正确但过程不合格的例子。",
+      "py": "pytest",
+      "labs": [
+        {
+          "id": "7-1",
+          "title": "任务评分器",
+          "path": "chapter7/tau2-bench-eval/README.md",
+          "hint": "从一条失败记录反推评分器检查了哪些条件。"
+        },
+        {
+          "id": "7-4",
+          "title": "记忆系统评估",
+          "path": "chapter7/user-memory-system-evaluation/README.md",
+          "hint": "找出一次记忆缺失怎样影响最后得分。"
+        }
+      ]
+    },
+    {
+      "chapter": 3,
+      "focus": "区分当前任务、长期记忆与外部知识。想想什么时候应当保留来源。",
+      "check": "用两种问法查同一条知识，解释结果差异，展示一条可以追溯的引用。",
+      "py": "sqlite",
+      "labs": [
+        {
+          "id": "3-5",
+          "title": "关键词检索",
+          "path": "chapter3/sparse-embedding/README.md",
+          "hint": "观察原词匹配的效果。"
+        },
+        {
+          "id": "3-6",
+          "title": "检索与重排",
+          "path": "chapter3/retrieval-pipeline/README.md",
+          "hint": "比较合并候选前后的第一名。"
+        }
+      ]
+    },
+    {
+      "chapter": 5,
+      "focus": "哪些步骤适合直接交给代码？在失败现场区分模型、程序和外部服务的问题。",
+      "check": "从一个中断点恢复任务，解释如何避免重复操作。",
+      "py": "errors",
+      "labs": [
+        {
+          "id": "5-1",
+          "title": "服务中断与恢复",
+          "path": "chapter5/provider-failover/README.md",
+          "hint": "查看切换服务前保留了哪些状态。"
+        },
+        {
+          "id": "5-4",
+          "title": "用代码处理逻辑题",
+          "path": "chapter5/code-for-logic/README.md",
+          "hint": "标注哪些约束由模型解释，哪些由程序验证。"
+        }
+      ]
+    },
+    {
+      "chapter": 6,
+      "focus": "区分接收时刻和发生时刻，追踪异步结果属于哪个任务。",
+      "check": "画出两项并发任务的时间线，说明取消后如何处理迟到的结果。",
+      "py": "asyncio",
+      "labs": [
+        {
+          "id": "6-1",
+          "title": "事件触发",
+          "path": "chapter6/agent-with-event-trigger/README.md",
+          "hint": "看一条定时事件如何变成任务。"
+        },
+        {
+          "id": "6-3",
+          "title": "运行时修改要求",
+          "path": "chapter6/astra-async-steering/README.md",
+          "hint": "比较新旧条件，找出不再适用的结果。"
+        }
+      ]
+    },
+    {
+      "chapter": 9,
+      "focus": "区分需要更新的资料、规则和代码。决定修改前先保留基线。",
+      "check": "只改变一个因素，给出改动前后同一组样本的结果和回退理由。",
+      "py": "delivery",
+      "labs": [
+        {
+          "id": "9-1",
+          "title": "轨迹核验",
+          "path": "chapter9/trajectory-verifier/README.md",
+          "hint": "找到一次回答与实际状态不符的位置。"
+        },
+        {
+          "id": "9-3",
+          "title": "提示更新与验证",
+          "path": "chapter9/prompt-auto-optimization/README.md",
+          "hint": "比较新提示在开发样本和保留样本上的差别。"
+        }
+      ]
+    },
+    {
+      "chapter": 10,
+      "focus": "角色交接时必须带走哪些信息？讨论共享上下文的收益与代价。",
+      "check": "给出消息结构和终止条件，用同一任务对比单一角色和双角色的成本。",
+      "py": "classes",
+      "labs": [
+        {
+          "id": "10-1",
+          "title": "角色交接",
+          "path": "chapter10/multi-role-transfer/README.md",
+          "hint": "核对移交前后各自看到的材料。"
+        },
+        {
+          "id": "10-2",
+          "title": "协作翻译",
+          "path": "chapter10/book-translation/README.md",
+          "hint": "追踪一次术语变动如何影响多章。"
+        }
+      ]
+    },
+    {
+      "chapter": 8,
+      "focus": "选读示范、偏好和奖励的差异。优先分析书中已有实验数据。",
+      "check": "比较一条示范样本和一组偏好样本，判断当前问题能否先通过工程修改解决。",
+      "py": "functions",
+      "labs": [
+        {
+          "id": "8-17",
+          "title": "提前结束与偏好反馈",
+          "path": "chapter8/premature-completion-dpo/README.md",
+          "hint": "分析一次过早收尾的样本。"
+        },
+        {
+          "id": "8-9",
+          "title": "推理蒸馏",
+          "path": "chapter8/cot-distillation/README.md",
+          "hint": "对照教师示范和学生结果，辨别学到了什么。"
+        }
+      ]
+    }
+  ],
+  "levels": [
+    "未自评",
+    "已理解",
+    "已复现",
+    "已掌握",
+    "可独立实现"
+  ],
+  "criteria": [
+    "用自己的话解释原理",
+    "能运行并解释教材代码",
+    "能独立修改代码并定位错误",
+    "合上教材也能独立实现核心功能"
+  ],
+  "python": [
+    {
+      "id": "containers",
+      "title": "列表、字典与 JSON",
+      "priority": "必学",
+      "chapter": 1,
+      "explain": "用列表保存按顺序发生的消息，用字典给每条消息的字段命名。JSON 是把这些数据写成文本的一种格式。",
+      "task": "把两条消息写成 JSON，读回来后打印第二条的角色。",
+      "check": "输入只有一条消息时给出提示，不让程序下标越界。",
+      "url": "https://docs.python.org/zh-cn/3.13/library/json.html",
+      "sample": "import json\n\nmessages = [{\"role\": \"user\", \"text\": \"几点了？\"},\n            {\"role\": \"tool\", \"text\": \"09:30\"}]\nraw = json.dumps(messages, ensure_ascii=False)\nitems = json.loads(raw)\nprint(items[1][\"role\"] if len(items) > 1 else \"缺少第二条消息\")"
+    },
+    {
+      "id": "functions",
+      "title": "函数与模块",
+      "priority": "必学",
+      "chapter": 1,
+      "explain": "C 里的函数参数和返回值在 Python 里也适用。模块可以把相关函数放在同一个文件里。",
+      "task": "写一个格式化时间的函数，放进 clock_utils.py，再从另一个文件导入它。",
+      "check": "输入 9 和 5 得到 09:05。单独导入模块时不打印测试结果。",
+      "url": "https://docs.python.org/zh-cn/3.13/tutorial/modules.html",
+      "sample": "def format_time(hour, minute):\n    return f\"{hour:02d}:{minute:02d}\"\n\nif __name__ == \"__main__\":\n    print(format_time(9, 5))"
+    },
+    {
+      "id": "classes",
+      "title": "类与对象",
+      "priority": "必学",
+      "chapter": 5,
+      "explain": "每个任务需要各自的状态。把编号和消息放进实例，并用方法更新它们。",
+      "task": "创建两个任务对象，只给其中一个添加消息。",
+      "check": "能解释为什么不能把两个任务的消息放进同一个共享列表。",
+      "url": "https://docs.python.org/zh-cn/3.13/tutorial/classes.html",
+      "sample": "class Task:\n    def __init__(self, name):\n        self.name = name\n        self.messages = []\n\na, b = Task(\"A\"), Task(\"B\")\na.messages.append(\"已开始\")\nassert b.messages == []"
+    },
+    {
+      "id": "api",
+      "title": "API 调用与响应解析",
+      "priority": "必学",
+      "chapter": 1,
+      "explain": "分清发送的请求、服务返回的状态和正文。先用模拟响应练习，再对照教材的模型接口。",
+      "task": "将成功、空正文和服务失败三份模拟响应传给同一函数。接入自己的模型时再记录实际状态和耗时。",
+      "check": "三种结果分别显示。明确标记本地回放，公开笔记中不要写入密钥。",
+      "url": "https://docs.python.org/zh-cn/3.13/library/urllib.request.html",
+      "sample": "def read_reply(status, body):\n    if status != 200:\n        return \"请求失败\"\n    return body.get(\"text\") or \"空正文\"\n\nprint(read_reply(200, {\"text\": \"你好\"}))\nprint(read_reply(200, {}))\nprint(read_reply(503, {}))"
+    },
+    {
+      "id": "errors",
+      "title": "异常处理",
+      "priority": "必学",
+      "chapter": 5,
+      "explain": "只处理能解释的异常。把超时和输入格式错误分开，决定是否值得重试。",
+      "task": "解析一份有效和一份损坏的 JSON，给出不同提示。",
+      "check": "能指出错误的行列，并且不会吞掉无关异常。",
+      "url": "https://docs.python.org/zh-cn/3.13/tutorial/errors.html",
+      "sample": "import json\n\nfor raw in ['{\"step\": 1}', '{']:\n    try:\n        print(json.loads(raw))\n    except json.JSONDecodeError as exc:\n        print(\"格式错误\", exc.lineno, exc.colno)"
+    },
+    {
+      "id": "validation",
+      "title": "类型注解与 Pydantic",
+      "priority": "重点",
+      "chapter": 4,
+      "explain": "类型注解说明预期类型。Pydantic 可以在程序运行时检查输入。示例需要 Pydantic 2。",
+      "task": "为工具的参数定义范围，尝试传入 0 和 2。",
+      "check": "非法值在调用工具前被拒绝，合法值正常保留。",
+      "url": "https://docs.pydantic.dev/latest/concepts/models/",
+      "sample": "from pydantic import BaseModel, Field, ValidationError\n\nclass Options(BaseModel):\n    limit: int = Field(ge=1, le=10, strict=True)\n\nfor value in (0, 2):\n    try:\n        print(Options(limit=value))\n    except ValidationError:\n        print(\"参数不符合要求\")"
+    },
+    {
+      "id": "asyncio",
+      "title": "asyncio 异步编程",
+      "priority": "重点",
+      "chapter": 6,
+      "explain": "等待期间可以处理其他任务。任务完成顺序可能与提交顺序不同。",
+      "task": "用不同的延迟模拟两个任务，比较完成顺序和返回列表。",
+      "check": "能解释为什么先打印 B，而结果列表中 A 仍排第一。",
+      "url": "https://docs.python.org/zh-cn/3.13/library/asyncio-task.html",
+      "sample": "import asyncio\n\nasync def work(name, delay):\n    await asyncio.sleep(delay)\n    print(name)\n    return name\n\nasync def main():\n    print(await asyncio.gather(work(\"A\", 0.1), work(\"B\", 0)))\n\nasyncio.run(main())"
+    },
+    {
+      "id": "pytest",
+      "title": "pytest 自动化测试",
+      "priority": "重点",
+      "chapter": 7,
+      "explain": "先描述正确行为，再跑代码。保留能复现失败的最小输入。",
+      "task": "将示例保存为 test_budget.py，在装有 pytest 的环境运行 python -m pytest -q。",
+      "check": "把大于等于暂时改成大于，观察哪一个边界样本失败，再修正。",
+      "url": "https://docs.pytest.org/en/stable/getting-started.html",
+      "sample": "def should_stop(step, limit):\n    return step >= limit\n\ndef test_limit():\n    assert not should_stop(2, 3)\n    assert should_stop(3, 3)\n    assert should_stop(4, 3)"
+    },
+    {
+      "id": "sqlite",
+      "title": "SQLite 持久化",
+      "priority": "按需",
+      "chapter": 3,
+      "explain": "用任务编号区分状态。先用内存数据库理解写入和读取，再改用本地文件。",
+      "task": "把示例改成文件数据库并使用可重复建表、更新的写法。关闭后再打开查询。",
+      "check": "重启后仍能读到状态，重复运行不会制造重复记录。",
+      "url": "https://docs.python.org/zh-cn/3.13/library/sqlite3.html",
+      "sample": "import sqlite3\n\ndb = sqlite3.connect(\":memory:\")\ndb.execute(\"CREATE TABLE tasks (id TEXT PRIMARY KEY, step INTEGER)\")\ndb.execute(\"INSERT INTO tasks VALUES (?, ?)\", (\"A\", 2))\ndb.commit()\nprint(db.execute(\"SELECT step FROM tasks WHERE id = ?\", (\"A\",)).fetchone())\ndb.close()"
+    },
+    {
+      "id": "delivery",
+      "title": "Git 与 Docker",
+      "priority": "按需",
+      "chapter": 9,
+      "explain": "Git 记录代码改动，容器帮助固定运行环境。先能在一个新目录复现，再考虑容器化。",
+      "task": "在自己的练习仓库里对照两个版本，记录 Python 版本、依赖和启动命令。需要跨环境复现时再对照 Docker 文档。",
+      "check": "另一份干净环境能重跑同一组测试，仓库及构建上下文不包含本机凭据。",
+      "url": "https://git-scm.com/book/zh/v2",
+      "sample": "git status\ngit diff\npython --version\npython -m pytest -q"
+    }
+  ],
+  "categories": [
+    {
+      "id": "events",
+      "title": "赛事公告",
+      "prompt": "报名和比赛各在什么时间？记录时区、公告日期和官方原文。",
+      "check": "哪些信息已经确认，哪些还需要等正式通知？"
+    },
+    {
+      "id": "papers",
+      "title": "论文阅读",
+      "prompt": "作者研究了什么问题？列出核心方法和对照实验。",
+      "check": "哪一组数据支持结论？它的适用范围是什么？"
+    },
+    {
+      "id": "opensource",
+      "title": "开源项目",
+      "prompt": "写下仓库、版本和入口文件，跟踪一条输入到输出的路径。",
+      "check": "修改一个参数，结果和预想一致吗？"
+    },
+    {
+      "id": "progress",
+      "title": "研究进度",
+      "prompt": "本次研究问题、实验设置与版本分别是什么？",
+      "check": "附实际结果和可重复的验证方法。"
+    },
+    {
+      "id": "questions",
+      "title": "问题记录",
+      "prompt": "最小复现条件、预期结果与实际现象分别是什么？",
+      "check": "写下试过的方法、当前状态和仍未排除的原因。"
+    },
+    {
+      "id": "summary",
+      "title": "阶段总结",
+      "prompt": "本阶段能独立完成什么？附一条笔记或测试结果作为证据。",
+      "check": "下阶段只选一个要改善的指标，写出通过标准。"
+    }
+  ]
+}

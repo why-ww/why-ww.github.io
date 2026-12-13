@@ -1,0 +1,33 @@
+---
+layout: ai-lab
+title: Python 基础
+ai_section: python
+permalink: /lab/python/
+sitemap: false
+---
+<div class="study-page">
+  <header class="study-banner">
+    <a href="{{ '/lab/roadmap/' | relative_url }}">← 学习路线</a>
+    <h1>Python 基础</h1>
+    <p>沿用 Python 3.13。读第一章时先练列表、字典和函数，遇到具体任务再补其他内容。</p>
+    <a href="https://docs.python.org/zh-cn/3.13/tutorial/" target="_blank" rel="noopener">Python 中文教程 ↗</a>
+  </header>
+  <div class="study-body">
+    <nav class="study-menu" aria-label="Python 知识点">
+      {% for topic in site.data.ai_study.python %}<a href="#{{ topic.id }}">{{ forloop.index }}　{{ topic.title }}</a>{% endfor %}
+    </nav>
+    <div class="study-stack">
+      {% for topic in site.data.ai_study.python %}
+      <details class="study-topic" id="{{ topic.id }}" data-search="{{ topic.title }} {{ topic.priority }} {{ topic.explain }} {{ topic.task }} 第 {{ topic.chapter }} 章"{% if forloop.first %} open{% endif %}>
+        <summary><span>{{ topic.priority }}</span><strong>{{ topic.title }}</strong><small>第 {{ topic.chapter }} 章</small></summary>
+        <div><p>{{ topic.explain }}</p>
+          <pre><code>{{ topic.sample | escape }}</code></pre>
+          <h3>动手练习</h3><p>{{ topic.task }}</p>
+          <h3>怎样算学会</h3><p>{{ topic.check }}</p>
+          <div class="study-links"><a href="{{ topic.url }}" target="_blank" rel="noopener">参考文档 ↗</a>{% if topic.id == 'delivery' %}<a href="https://docs.docker.com/get-started/" target="_blank" rel="noopener">Docker 入门 ↗</a>{% endif %}<a href="{{ '/lab/roadmap/' | relative_url }}#chapter-{{ topic.chapter }}">回到第 {{ topic.chapter }} 章 →</a></div>
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+</div>
