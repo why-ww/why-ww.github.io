@@ -26,10 +26,18 @@
     if (!location.hash) return;
     var target = document.getElementById(decodeURIComponent(location.hash.slice(1)));
     if (!target) return;
-    var detail = target.closest('details');
-    if (detail) { detail.open = true; requestAnimationFrame(function () { target.scrollIntoView({block: 'start'}); }); }
+    if (!target.closest('details')) return;
+    if (target.closest('[hidden]') && input) { input.value = ''; input.dispatchEvent(new Event('input')); }
+    for (var node = target; node; node = node.parentElement) {
+      if (node.tagName === 'DETAILS') node.open = true;
+    }
+    requestAnimationFrame(function () { target.scrollIntoView({block: 'start'}); });
   }
   window.addEventListener('hashchange', revealUnit);
+  document.addEventListener('click', function (event) {
+    var link = event.target.closest('a[href^="#"]');
+    if (link && link.hash === location.hash) revealUnit();
+  });
   revealUnit();
   var form = document.querySelector('.ref-search');
   if (form) {
@@ -40,6 +48,15 @@
         var found = !query || el.dataset.search.toLocaleLowerCase().indexOf(query) !== -1;
         el.hidden = !found;
         if (found) matches++;
+      });
+      document.querySelectorAll('.lab-chapter').forEach(function (chapter) {
+        if (query && !chapter.hasAttribute('data-before-search')) chapter.dataset.beforeSearch = chapter.open ? 'open' : 'closed';
+        chapter.hidden = !!query && !chapter.querySelector('.ref-experiment:not([hidden])');
+        if (query) chapter.open = !chapter.hidden;
+        else if (chapter.hasAttribute('data-before-search')) {
+          chapter.open = chapter.dataset.beforeSearch === 'open';
+          delete chapter.dataset.beforeSearch;
+        }
       });
       output.textContent = query ? (items.length ? matches + ' 项匹配' : '请到学习总览搜索') : '';
     }

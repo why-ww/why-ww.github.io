@@ -23,3 +23,7 @@
 {%- assign experiments_percent = 0 -%}
 {%- if experiments_total > 0 -%}{%- assign experiments_percent = experiments_completed | times: 100 | divided_by: experiments_total -%}{%- endif -%}
 {%- assign agent_stage = site.data.ai_learning.stages | where: 'id', 'agent' | first -%}
+
+{%- if next_experiment -%}
+{%- assign current_module = agent_stage.modules | where: 'chapter', next_experiment.chapter | first -%}
+{%- endif -%}

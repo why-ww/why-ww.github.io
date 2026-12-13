@@ -58,10 +58,27 @@ def progress(home, route, count, active, next_id):
         assert home.select_one(".ov-next")["href"].endswith("#"+item["anchor"])
         assert route.select_one(".ref-primary")["href"] == "#"+item["anchor"]
     else:
-        assert "本章实验已完成" in home.get_text()
+        assert "全部实验已完成" in home.get_text()
 
 dest, home, route = build("initial")
 progress(home, route, 0, 0, ids[0])
+chapters = [1, 2, 4, 7, 3, 5, 6, 9, 10, 8]
+assert [x["id"] for x in route.select(".lab-chapter")] == [f"chapter-{n}" for n in chapters]
+assert [a["href"] for a in route.select("#agent .ref-track-unit")] == [f"#chapter-{n}" for n in chapters]
+assert len(route.select("#chapter-1 .ref-experiment")) == 8
+assert len(route.select(".lab-releases a")) == 5
+assert home.select_one(".lab-main-project")
+assert len(route.select(".ref-experiment")) == len(ids) == 35
+assert len(set(e["anchor"] for e in experiments)) == len(ids)
+for item in experiments:
+    panel = route.find(id=item["anchor"])
+    assert panel["data-experiment-id"] == item["id"]
+    assert item["check"] in panel.get_text()
+    assert panel.find_parent(class_="lab-chapter")["id"] == "chapter-"+str(item["chapter"])
+for link in route.select('a[href^="#"]'):
+    assert route.find(id=link["href"][1:]), link
+for link in home.select('a[href^="/lab/roadmap/#"]'):
+    assert route.find(id=link["href"].split("#")[1]), link
 template_url = route.select_one(".ai-write-note")["href"]
 query = urllib.parse.parse_qs(urllib.parse.urlparse(template_url).query)
 assert query["filename"][0].endswith(ids[0]+".md")
@@ -88,8 +105,14 @@ assert "Fixture learning record" in (dest / note_href.lstrip("/")).read_text()
 for path in (source / "_posts").glob("*plain-note.md"): path.unlink()
 for path in (source / "_posts").glob("*completed-note.md"): path.unlink()
 for path in (source / "_posts").glob("*active-note.md"): path.unlink()
+for e in experiments[:8]: e.update(status="completed", completed_at="2020-01-05")
+dest, home, route = build("chapter-two")
+progress(home, route, 8, 0, ids[8])
+assert route.select_one(".lab-chapter[open]")["id"] == "chapter-2"
+assert "1 / 10 单元" in route.select_one("#agent .ref-progress").get_text(" ", strip=True)
+assert "第 2 章" in home.select_one(".ov-next").get_text(strip=True)
 for e in experiments: e.update(status="completed", completed_at="2020-01-05")
 dest, home, route = build("completed")
 progress(home, route, len(ids), 0, None)
-assert "1 / 8 单元" in route.select_one("#agent .ref-progress").get_text(" ", strip=True)
+assert "10 / 10 单元" in route.select_one("#agent .ref-progress").get_text(" ", strip=True)
 print("PASS: default state, draft note, latest note status, next task, note links, dates, 100% completion and PDF readers")

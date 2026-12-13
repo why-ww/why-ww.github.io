@@ -10,31 +10,95 @@ sitemap: false
   <section class="ref-panel ref-module" aria-labelledby="module-title">
     <a class="ref-back" href="{{ '/lab/' | relative_url }}"><span>←</span> 返回学习总览</a>
     <div class="ref-module-heading"><span class="ref-badge">当前学习模块</span><h1 id="module-title">深入理解 AI Agent</h1><p>{{ board.subtitle }}</p></div>
+
     <div class="ref-feature-grid">
-      <article class="ref-feature"><h2><svg><use href="#i-book"/></svg>当前章节</h2><h3>{{ board.chapter }}</h3><p>{{ board.chapter_description }}</p></article>
-      <article class="ref-feature"><h2><svg><use href="#i-target"/></svg>学习目标</h2><ul>{% for goal in board.goals %}<li>{{ goal }}</li>{% endfor %}</ul></article>
-      <article class="ref-feature ref-next"><h2><svg><use href="#i-play"/></svg>下一个实验</h2>{% if next_experiment %}<h3>{{ next_experiment.title }}</h3><p>{{ next_experiment.description }}</p><a class="ref-primary" href="#{{ next_experiment.anchor }}">继续实验 →</a>{% else %}<h3>本章实验已完成</h3><p>整理复盘，继续下一学习单元。</p><a class="ref-primary" href="#agent-unit-2">继续学习 →</a>{% endif %}</article>
+      <article class="ref-feature"><h2><svg><use href="#i-book"/></svg>当前章节</h2>
+        {% if current_module %}<h3>第 {{ current_module.chapter }} 章 · {{ current_module.title }}</h3><p>{{ current_module.description }}</p>{% else %}<h3>十章练习已完成</h3><p>回看项目各阶段的验收结果。</p>{% endif %}
+        <a class="lab-book" href="{{ agent_stage.reading_url | relative_url }}" target="_blank" rel="noopener">读教材 PDF ↗</a>
+      </article>
+      <article class="ref-feature"><h2><svg><use href="#i-target"/></svg>学习目标</h2>
+        {% if current_module %}<ul>{% for goal in current_module.goals %}<li>{{ goal }}</li>{% endfor %}</ul><p>本章成果 · {{ current_module.output }}</p>{% else %}<p>在新环境重跑演示并整理局限。</p>{% endif %}
+      </article>
+      <article class="ref-feature ref-next"><h2><svg><use href="#i-play"/></svg>下一个实验</h2>
+        {% if next_experiment %}<h3>{{ next_experiment.number }} · {{ next_experiment.title }}</h3><p>{{ next_experiment.description }}</p><a class="ref-primary" href="#{{ next_experiment.anchor }}">继续实验 →</a>{% else %}<h3>全部实验已完成</h3><a class="ref-primary" href="#projects">复盘 SecAgent →</a>{% endif %}
+      </article>
     </div>
-    <div class="ref-experiment-heading"><h2><svg><use href="#i-check"/></svg>实验清单 <small>（本章 {{ experiments_total }} 个实验）</small></h2><div class="ref-progress"><span>{{ experiments_completed }} / {{ experiments_total }} 完成</span><span class="ref-progress-track"><i style="width:{{ experiments_percent }}%"></i></span><span>{{ experiments_percent }}%</span></div></div>
-    <div class="ref-experiments" id="experiments">{% for experiment in board.experiments %}{% include ai-experiment-state.html experiment=experiment %}<details class="ref-experiment {{ exp_state }}" id="{{ experiment.anchor }}" data-experiment-id="{{ experiment.id }}" data-state="{{ exp_state }}" data-search="{{ experiment.title }} {{ experiment.description }}"><summary><span class="ref-checkbox{% if exp_state == 'completed' %} is-completed{% endif %}" aria-label="{{ exp_label }}">{% if exp_state == 'completed' %}✓{% endif %}</span><span class="ref-experiment-number">1.{{ forloop.index }}</span><strong>{{ experiment.title }}</strong><span class="ref-experiment-desc">{{ experiment.description }}</span><span class="ref-state">{{ exp_label }}</span><time>{% if exp_state == 'completed' %}{{ exp_completed_at | default: '--' }}{% else %}--{% endif %}</time></summary><div class="ref-experiment-body"><strong>动手任务</strong><p>{{ experiment.steps }}</p><div class="ai-experiment-actions"><a href="{{ agent_stage.reading_url | relative_url }}" target="_blank" rel="noopener noreferrer">阅读教材 PDF ↗</a>{% if exp_note_url != '' %}<a class="ai-experiment-note" href="{{ exp_note_url | relative_url }}">查看学习笔记 →</a>{% endif %}{% include ai-note-link.html experiment=experiment %}<a href="https://github.com/why-ww/why-ww.github.io/edit/main/_data/ai_learning.yml" target="_blank" rel="noopener noreferrer">更新完成状态 ↗</a></div><small>编号 {{ experiment.id }} · 提交笔记或状态到 GitHub 后，两页进度会同步更新。</small></div></details>{% endfor %}</div>
+    <div class="ref-experiment-heading"><h2><svg><use href="#i-check"/></svg>分章练习</h2><div class="ref-progress"><span>{{ experiments_completed }} / {{ experiments_total }} 完成</span><span class="ref-progress-track"><i style="width:{{ experiments_percent }}%"></i></span><span>{{ experiments_percent }}%</span></div></div>
+    <div id="experiments">
+    {% for course_unit in agent_stage.modules %}
+      {% capture unit_key %}agent-unit-{{ forloop.index }}{% endcapture %}
+      {% include ai-unit-state.html unit_id=unit_key %}
+      <details class="lab-chapter" id="chapter-{{ course_unit.chapter }}"{% if current_module.chapter == course_unit.chapter %} open{% endif %}>
+        <summary><span>第 {{ course_unit.chapter }} 章</span><strong>{{ course_unit.title }}</strong><small>{{ unit_done }} / {{ unit_tasks.size }}</small></summary>
+        <div class="lab-read"><p>{{ course_unit.description }}</p><p>成果 · {{ course_unit.output }}</p>
+          <a href="{{ agent_stage.web_url }}book/chapter{{ course_unit.chapter }}/" target="_blank" rel="noopener">本章正文 ↗</a>
+          <a href="{{ agent_stage.source_url }}/blob/{{ agent_stage.pdf_release }}/chapter{{ course_unit.chapter }}/README.md" target="_blank" rel="noopener">官方配套实验 ↗</a>
+        </div>
+        <div class="ref-experiments">
+        {% for experiment in unit_tasks %}
+          {% include ai-experiment-state.html experiment=experiment %}
+          <details class="ref-experiment {{ exp_state }}" id="{{ experiment.anchor }}" data-experiment-id="{{ experiment.id }}" data-state="{{ exp_state }}" data-search="{{ course_unit.title }} {{ experiment.title }} {{ experiment.description }} {{ experiment.read }} {{ experiment.steps }}">
+          <summary><span class="ref-checkbox{% if exp_state == 'completed' %} is-completed{% endif %}" aria-label="{{ exp_label }}">{% if exp_state == 'completed' %}✓{% endif %}</span><span class="ref-experiment-number">{{ experiment.number }}</span><strong>{{ experiment.title }}</strong><span class="ref-experiment-desc">{{ experiment.description }}</span><span class="ref-state">{{ exp_label }}</span><time>{% if exp_state == 'completed' %}{{ exp_completed_at | default: '--' }}{% else %}--{% endif %}</time></summary>
+          <div class="ref-experiment-body">
+            <strong>先读</strong><p>第 {{ experiment.chapter }} 章 · {{ experiment.read }}</p>
+            <strong>动手任务</strong><p>{{ experiment.steps }}</p>
+            <strong>验收标准</strong><p>{{ experiment.check }}</p>
+            <div class="ai-experiment-actions">
+              <a href="{{ agent_stage.reading_url | relative_url }}" target="_blank" rel="noopener">阅读教材 PDF ↗</a>
+              {% if experiment.chapter == 1 and forloop.index <= 3 %}<a href="{{ agent_stage.source_url }}/blob/{{ agent_stage.pdf_release }}/chapter1/web-search-agent/README.md" target="_blank" rel="noopener">官方离线示例 ↗</a>{% endif %}
+              {% if exp_note_url != '' %}<a class="ai-experiment-note" href="{{ exp_note_url | relative_url }}">查看学习笔记 →</a>{% endif %}
+              {% include ai-note-link.html experiment=experiment %}
+              <a href="https://github.com/why-ww/why-ww.github.io/edit/main/_data/ai_learning.yml" target="_blank" rel="noopener">更新完成状态 ↗</a>
+            </div>
+            <small>编号 {{ experiment.id }} · 实际验收通过后，将笔记中的 learning_status 改为 completed 并提交，发布后自动更新进度。</small>
+          </div></details>
+        {% endfor %}
+        </div>
+      </details>
+    {% endfor %}
+    </div>
   </section>
-  <section class="ref-panel ref-roadmap" aria-labelledby="roadmap-title"><div class="ref-panel-heading"><div class="ref-heading-icon"><svg><use href="#i-map"/></svg><div><h2 id="roadmap-title">学习路线图</h2><p>三条主线，系统掌握 AI 工程能力</p></div></div><a href="{{ '/lab/roadmap/' | relative_url }}">查看完整路线 →</a></div><div class="ref-track-list">
-    {% for track in board.tracks %}
-      {% assign units_completed = 0 %}{% for unit in track.units %}{% capture unit_key %}{{ track.id }}-unit-{{ forloop.index }}{% endcapture %}{% include ai-unit-state.html unit_id=unit_key %}{% if unit_state == 'completed' %}{% assign units_completed = units_completed | plus: 1 %}{% endif %}{% endfor %}
-      {% assign units_percent = units_completed | times: 100 | divided_by: track.units.size %}
-      {% assign track_stage = site.data.ai_learning.stages | where: 'id', track.id | first %}
-      <section class="ref-track" id="{{ track.id }}"><div class="ref-track-heading"><span class="ref-track-number">{{ forloop.index }}</span><h3>{{ track.title }}</h3><div class="ref-progress"><span>{{ units_completed }} / {{ track.units.size }} 单元</span><span class="ref-progress-track"><i style="width:{{ units_percent }}%"></i></span><span>{{ units_percent }}%</span></div></div><div class="ref-track-units">{% for unit in track.units %}{% capture unit_key %}{{ track.id }}-unit-{{ forloop.index }}{% endcapture %}{% include ai-unit-state.html unit_id=unit_key %}<a id="{{ unit_key }}" class="ref-track-unit{% if unit_state == 'in_progress' %} is-current{% elsif track.id == 'agent' and forloop.first %} is-current{% endif %}" href="{% if track.id == 'agent' and forloop.first %}#experiments{% elsif track_stage.pdf_url %}{{ track_stage.reading_url | relative_url }}{% else %}{{ track_stage.reading_url }}{% endif %}" data-search="{{ unit }}"><span class="ref-node"></span><span class="ref-unit-index">Unit {{ forloop.index }}</span><strong>{{ unit }}</strong><span class="ref-unit-status"><i></i>{{ unit_label }}</span></a>{% endfor %}</div></section>
-    {% endfor %}</div><p class="ref-plan-note">个人学习计划 · 原始章节安排以教材和课程为准</p></section>
-  <section class="ref-panel ref-journal" id="learning-log"><div class="ref-panel-heading"><div class="ref-heading-icon"><svg><use href="#i-file"/></svg><div><h2>学习日志</h2><p>记录学习过程，沉淀思考与收获</p></div></div><a href="https://github.com/why-ww/why-ww.github.io/tree/main/_posts" target="_blank" rel="noopener noreferrer">查看全部日志 →</a></div><div class="ref-table-wrap"><table class="ref-log-table"><thead><tr><th>日期</th><th>类型</th><th>标题</th><th>简要总结</th></tr></thead><tbody>{% for post in ai_posts limit:5 %}<tr data-search="{{ post.title | escape }}"><td>{{ post.date | date: "%Y-%m-%d" }}</td><td><span class="ref-state">学习</span></td><td><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></td><td>{{ post.excerpt | strip_html | truncate:65 }}</td></tr>{% endfor %}{% if ai_posts.size == 0 %}{% for experiment in board.experiments %}<tr class="ref-log-planned" data-search="{{ experiment.title }}"><td>--</td><td><span class="ref-state">待记录</span></td><td><a href="#experiment-{{ forloop.index }}">{{ experiment.title }}</a></td><td>{{ experiment.description }}</td></tr>{% endfor %}{% endif %}</tbody></table></div></section>
-  <section class="ref-panel ref-knowledge" id="projects"><div class="ref-panel-heading"><div class="ref-heading-icon"><svg><use href="#i-graph"/></svg><div><h2>知识关联</h2><p>连接核心概念与项目实践，形成系统化认知</p></div></div><a href="#knowledge">查看实践问题 →</a></div><div id="knowledge" class="ref-knowledge-chart">
-    <svg viewBox="0 0 650 184" role="img" aria-label="上下文、记忆和工具关联到 CTF Mentor 和 Aemeth Agent 两个项目">
-      <g class="ref-edges"><path d="M242 29 C315 29 318 48 375 48"/><path d="M242 91 C316 91 312 48 375 48"/><path d="M242 151 C325 151 323 48 375 48"/><path d="M242 29 C327 29 306 138 375 138"/><path d="M242 91 C315 91 312 138 375 138"/><path d="M242 151 C317 151 313 138 375 138"/></g>
-      <g class="ref-chart-boxes"><rect x="0" y="5" width="94" height="45" rx="5"/><rect x="0" y="68" width="94" height="45" rx="5"/><rect x="0" y="128" width="94" height="45" rx="5"/><rect x="375" y="20" width="176" height="57" rx="6"/><rect x="375" y="110" width="176" height="57" rx="6"/></g>
-      <g class="ref-chart-notes"><rect x="96" y="5" width="146" height="45" rx="5"/><rect x="96" y="68" width="146" height="45" rx="5"/><rect x="96" y="128" width="146" height="45" rx="5"/></g>
-      <g class="ref-chart-titles" text-anchor="middle"><text x="47" y="24">Context</text><text x="47" y="87">Memory</text><text x="47" y="147">Tools</text><text x="463" y="44">CTF Mentor</text><text x="463" y="135">Aemeth Agent</text></g>
-      <g class="ref-chart-text"><text x="27" y="41">上下文</text><text x="32" y="104">记忆</text><text x="32" y="164">工具</text><text x="105" y="19">· 提示工程</text><text x="105" y="32">· RAG 检索</text><text x="105" y="45">· 任务与对话历史</text><text x="105" y="82">· 短期记忆</text><text x="105" y="95">· 长期记忆</text><text x="105" y="108">· 记忆压缩与遗忘</text><text x="105" y="142">· 函数调用</text><text x="105" y="155">· 外部 API</text><text x="105" y="168">· 代码执行 / 浏览器</text><text x="407" y="65">安全领域学习 Agent</text><text x="409" y="155">角色与语音交互 Agent</text><text x="564" y="30">· 学习辅导</text><text x="564" y="45">· 题目解析</text><text x="564" y="60">· 工具调用</text><text x="564" y="75">· 个性化反馈</text><text x="564" y="120">· 角色一致性</text><text x="564" y="135">· 长期记忆</text><text x="564" y="150">· 语音交互</text><text x="564" y="165">· 记忆检索</text></g><g fill="var(--ai-gold)"><circle cx="242" cy="29" r="3"/><circle cx="242" cy="91" r="3"/><circle cx="242" cy="151" r="3"/><circle cx="375" cy="48" r="3"/><circle cx="375" cy="138" r="3"/></g>
-    </svg>
-  </div></section>
+  <section class="ref-panel ref-roadmap" aria-labelledby="roadmap-title">
+    <div class="ref-panel-heading"><div class="ref-heading-icon"><svg><use href="#i-map"/></svg><div><h2 id="roadmap-title">学习路线图</h2><p>先做 Agent，开发时查阅两门辅助课程。</p></div></div><a href="#projects">项目里程碑 →</a></div>
+    <div class="ref-track-list">
+    {% for track in site.data.ai_learning.stages %}
+      {% assign units_completed = 0 %}
+      {% for unit in track.modules %}
+        {% capture unit_key %}{{ track.id }}-unit-{{ forloop.index }}{% endcapture %}
+        {% include ai-unit-state.html unit_id=unit_key %}
+        {% if unit_state == 'completed' %}{% assign units_completed = units_completed | plus: 1 %}{% endif %}
+      {% endfor %}
+      {% assign units_percent = units_completed | times: 100 | divided_by: track.modules.size %}
+      <section class="ref-track" id="{{ track.id }}">
+        <div class="ref-track-heading"><span class="ref-track-number">{{ forloop.index }}</span><h3>{% if track.id == 'agent' %}Agent 主线{% elsif track.id == 'cs146s' %}CS146S 选学{% else %}Infra 选读{% endif %}</h3><div class="ref-progress"><span>{{ units_completed }} / {{ track.modules.size }} 单元</span><span class="ref-progress-track"><i style="width:{{ units_percent }}%"></i></span><span>{{ units_percent }}%</span></div></div>
+        <div class="ref-track-units">
+        {% for unit in track.modules %}
+          {% capture unit_key %}{{ track.id }}-unit-{{ forloop.index }}{% endcapture %}
+          {% include ai-unit-state.html unit_id=unit_key %}
+          <a id="{{ unit_key }}" class="ref-track-unit{% if unit_state == 'in_progress' or unit_key == next_experiment.unit_id %} is-current{% endif %}" href="{% if track.id == 'agent' %}#chapter-{{ unit.chapter }}{% elsif track.pdf_url %}{{ track.reading_url | relative_url }}{% else %}{{ track.reading_url }}{% endif %}" data-search="{{ unit.title }} {{ unit.output }}{% if unit.chapter == 3 %} Memory{% endif %}">
+            <span class="ref-node"></span><span class="ref-unit-index">{% if unit.chapter %}第 {{ unit.chapter }} 章{% else %}选读 {{ forloop.index }}{% endif %}</span><strong>{{ unit.title }}</strong><span class="ref-unit-status"><i></i>{{ unit_label }}</span>
+          </a>
+        {% endfor %}
+        </div>
+      </section>
+    {% endfor %}
+    </div><p class="ref-plan-note">主线完成度按实际验收的练习统计。辅助课程独立记录。</p>
+  </section>
+  <section class="ref-panel ref-journal" id="learning-log"><div class="ref-panel-heading"><div class="ref-heading-icon"><svg><use href="#i-file"/></svg><div><h2>学习日志</h2><p>记录学习过程，沉淀思考与收获</p></div></div><a href="https://github.com/why-ww/why-ww.github.io/tree/main/_posts" target="_blank" rel="noopener noreferrer">查看全部日志 →</a></div><div class="ref-table-wrap"><table class="ref-log-table"><thead><tr><th>日期</th><th>类型</th><th>标题</th><th>简要总结</th></tr></thead><tbody>{% for post in ai_posts limit:5 %}<tr data-search="{{ post.title | escape }}"><td>{{ post.date | date: "%Y-%m-%d" }}</td><td><span class="ref-state">学习</span></td><td><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></td><td>{{ post.excerpt | strip_html | truncate:65 }}</td></tr>{% endfor %}{% if ai_posts.size == 0 %}{% for experiment in board.experiments limit:5 %}<tr class="ref-log-planned" data-search="{{ experiment.title }}"><td>--</td><td><span class="ref-state">待记录</span></td><td><a href="#{{ experiment.anchor }}">{{ experiment.title }}</a></td><td>{{ experiment.description }}</td></tr>{% endfor %}{% endif %}</tbody></table></div></section>
+
+  <section class="ref-panel ref-knowledge" id="projects">
+    <div class="ref-panel-heading"><div class="ref-heading-icon"><svg><use href="#i-graph"/></svg><div><h2>SecAgent · 项目里程碑</h2><p>用模拟服务日志练习事件分析。点击版本查看对应的验收任务。</p></div></div></div>
+    <div id="knowledge" class="lab-releases">
+    {% for unit in agent_stage.modules %}
+      {% if unit.output contains 'v0.' or unit.output contains 'v1.' %}
+        {% assign milestone = board.experiments | where: 'chapter', unit.chapter | last %}
+        {% include ai-experiment-state.html experiment=milestone %}
+        <a href="#{{ milestone.anchor }}"><strong class="ref-chart-titles">{{ unit.output }}</strong><span>第 {{ unit.chapter }} 章 · {{ exp_label }}</span></a>
+      {% endif %}
+    {% endfor %}
+    </div>
+    <p class="ref-plan-note">延伸练习 · 在 CTF Mentor 复用证据引用，在 Aemeth Agent 复用异步任务与取消机制。</p>
+  </section>
 </div>
 <details class="ref-resource-panel" id="resources"><summary>资源导航 · 教材与课程 ↗</summary><div>{% for stage in site.data.ai_learning.stages %}{% include ai-source-link.html stage=stage %}{% endfor %}</div></details>
 <p class="ref-about" id="about">个人 AI 工程学习记录 · 理解原理，亲手验证，持续复盘。</p>
