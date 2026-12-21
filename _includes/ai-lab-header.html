@@ -16,19 +16,19 @@
 <a class="skip" href="#main-content">跳到正文</a>
 <header class="ai-site-header">
   <div class="ai-shell ai-header-inner">
-    <a class="ai-brand" href="{{ '/lab/' | relative_url }}"><svg class="icon"><use href="#i-stack"/></svg>AI 工程学习实验室</a>
-    <nav class="ai-site-nav" aria-label="实验室导航">
+    <a class="ai-brand" href="{{ '/lab/' | relative_url }}"><svg class="icon"><use href="#i-stack"/></svg>AI 工程学习</a>
+    <nav class="ai-site-nav" aria-label="AI 工程学习导航">
       <a href="{{ '/lab/' | relative_url }}"{% if page.ai_section == 'overview' %} aria-current="page"{% endif %}>学习总览</a>
       <a href="{{ '/lab/roadmap/' | relative_url }}"{% if page.ai_section == 'roadmap' %} aria-current="page"{% endif %}>Agent 路线</a>
       <a href="{{ '/lab/llm/' | relative_url }}"{% if page.ai_section == 'llm' %} aria-current="page"{% endif %}>LLM 基础</a>
       <a href="{{ '/lab/#experiments' | relative_url }}">实验记录</a>
       <a href="{{ '/lab/#resources' | relative_url }}">学习资源</a>
     </nav>
-    <button class="search-open" aria-label="搜索实验室" aria-haspopup="dialog" hidden><svg class="icon"><use href="#i-search"/></svg><span>搜索</span><kbd>/</kbd></button>
+    <button class="search-open" aria-label="搜索 AI 工程学习" aria-haspopup="dialog" hidden><svg class="icon"><use href="#i-search"/></svg><span>搜索</span><kbd>/</kbd></button>
     <a class="ai-blog-home" href="{{ '/' | relative_url }}"><svg class="icon"><use href="#i-back"/></svg>返回博客</a>
   </div>
 </header>
-<dialog class="search-dialog" aria-label="搜索实验室">
+<dialog class="search-dialog" aria-label="搜索 AI 工程学习">
   <div class="search-bar"><svg class="icon"><use href="#i-search"/></svg>
     <input type="search" aria-label="搜索章节、笔记和实验" placeholder="搜索章节、笔记和实验" autofocus>
     <button type="button" aria-label="关闭搜索">Esc</button>

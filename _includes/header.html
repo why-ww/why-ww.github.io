@@ -1,13 +1,21 @@
 <header class="site-header" role="banner">
   <div class="wrapper">
     <a class="site-title" rel="author" href="{{ '/' | relative_url }}">{{ site.title | escape }}</a>
-    <nav class="topic-nav" aria-label="主导航">
+    <nav class="topic-nav{% if page.section == 'home' %} home-nav{% endif %}" aria-label="主导航">
       <a href="{{ '/' | relative_url }}"{% if page.section == 'home' %} aria-current="page"{% endif %}>主页</a>
-      <a href="{{ '/ctfhub/' | relative_url }}"{% if page.section == 'ctfhub' or page.tags contains 'ctfhub' %} aria-current="{% if page.tags contains 'ctfhub' %}location{% else %}page{% endif %}"{% endif %}>CTFHub</a>
+      {% if page.section == 'home' %}<div class="home-platforms" role="group" aria-label="靶场博客">
+      {% endif %}<a href="{{ '/ctfhub/' | relative_url }}"{% if page.section == 'ctfhub' or page.tags contains 'ctfhub' %} aria-current="{% if page.tags contains 'ctfhub' %}location{% else %}page{% endif %}"{% endif %}>CTFHub</a>
       <a href="{{ '/pikachu/' | relative_url }}"{% if page.section == 'pikachu' or page.tags contains 'pikachu' %} aria-current="{% if page.tags contains 'pikachu' %}location{% else %}page{% endif %}"{% endif %}>Pikachu</a>
       <a href="{{ '/sqli-labs/' | relative_url }}"{% if page.section == 'sqli-labs' or page.tags contains 'sqli-labs' %} aria-current="{% if page.tags contains 'sqli-labs' %}location{% else %}page{% endif %}"{% endif %}>sqli-labs</a>
       <a href="{{ '/bugku/' | relative_url }}"{% if page.section == 'bugku' or page.tags contains 'bugku' %} aria-current="{% if page.tags contains 'bugku' %}location{% else %}page{% endif %}"{% endif %}>bugku</a>
-    </nav>
+    {% if page.section == 'home' %}
+      </div>
+      <a class="home-ai" href="{{ '/lab/' | relative_url }}">
+        <svg width="22" height="22" viewBox="0 0 24 24" aria-hidden="true"><path d="m1 7 11-5 11 5-11 5zM1 12l11 5 11-5M1 17l11 5 11-5"/></svg>
+        AI 工程学习
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h16m-6-6 6 6-6 6"/></svg>
+      </a>
+    {% endif %}</nav>
   </div>
 </header>
 

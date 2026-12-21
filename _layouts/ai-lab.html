@@ -4,13 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="color-scheme" content="dark">
-  <title>{{ page.title | escape }} · AI 工程学习实验室</title>
+  <title>{{ page.title | escape }} · AI 工程学习</title>
   <style>{% include ai-lab-styles.html %}{% include ai-study-styles.html %}{% include ai-read-styles.html %}</style>
   <script defer src="{{ '/assets/js/ai-lab.js' | relative_url }}"></script>
 </head>
 <body class="ai-page" data-section="{{ page.ai_section }}">
   {% include ai-lab-header.html %}
   <main class="ai-shell ai-content" id="main-content">{{ content }}</main>
-  <footer class="ai-shell ai-footer">AI ENGINEERING LAB <a href="{{ '/' | relative_url }}">WHY-WW'S BLOG ↗</a></footer>
+  <footer class="ai-shell ai-footer">AI ENGINEERING <a href="{{ '/' | relative_url }}">WHY-WW'S BLOG ↗</a></footer>
 </body>
 </html>

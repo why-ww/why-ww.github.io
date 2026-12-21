@@ -60,6 +60,83 @@
     outline-offset: 4px;
 }
 
+/* 首页将四个靶场放在一组，AI 学习保留独立入口。 */
+.home-nav {
+    display: grid;
+    grid-template-columns: 80px 1fr 184px;
+    gap: 14px;
+    width: 100%;
+}
+
+.home-nav a {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 46px;
+    padding: 0;
+    box-sizing: border-box;
+    white-space: nowrap;
+}
+
+.home-platforms {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    background: #141921;
+    border-radius: 8px;
+}
+
+.home-platforms a {
+    border-radius: 0;
+    font-size: 15px;
+}
+
+.home-platforms a + a { margin-left: -1px; }
+.home-platforms a:first-child { border-radius: 8px 0 0 8px; }
+.home-platforms a:last-child { border-radius: 0 8px 8px 0; }
+.home-platforms a:hover,
+.home-platforms a:focus-visible {
+    z-index: 1;
+    background: #1c2b40;
+}
+
+.home-nav .home-ai {
+    gap: 10px;
+    color: #e4c685;
+    font-weight: 600;
+    background: linear-gradient(120deg, #332b1f, #231f19);
+    border-color: #8e7447;
+    box-shadow: inset 0 1px rgba(255, 232, 180, .08), 0 4px 12px rgba(0, 0, 0, .14);
+}
+
+.home-ai svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 1.8;
+}
+
+.home-nav .home-ai:hover,
+.home-nav .home-ai:focus-visible {
+    background: #3b3020;
+    color: #ffe2a4;
+    border-color: #d3b677;
+    outline-color: #d3b677;
+}
+
+@media screen and (max-width: 680px) {
+    .home-nav {
+        grid-template-columns: 16% 1fr;
+        gap: 10px 8px;
+    }
+    .home-nav a { font-size: 14px; }
+    .home-nav .home-ai { grid-column: 1 / -1; font-size: 16px; }
+}
+
+@media screen and (max-width: 360px) {
+    .home-nav a { font-size: 12px; }
+}
+
 .writeup-filters {
     margin-bottom: 30px;
 }
@@ -645,12 +722,6 @@ body {
     }
 
 }
-
-/* 博客首页的 AI 学习区隐藏入口。 */
-.hero-secret-entry { color: inherit; text-decoration: none; cursor: pointer; transition: color .18s ease, text-shadow .18s ease; }
-.hero-secret-entry:visited { color: inherit; }
-.hero-secret-entry:hover { color: #9fc5f8; text-decoration: none; text-shadow: 0 0 16px rgba(88,166,255,.18); }
-.hero-secret-entry:focus-visible { outline: 2px solid #9fc5f8; outline-offset: 6px; border-radius: 4px; }
 
 /* Keep article light-surface contrast consistent across stylesheet entry points. */
 @import "article-contrast";
