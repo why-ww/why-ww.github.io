@@ -2,7 +2,7 @@
 layout: writeup
 tags: [sqli-labs, SQL注入]
 title: "SQLi-Labs Lab Report - Less-58"
-date: 2026-12-13
+date: 2026-12-18
 completed: true
 module: "SQL注入"
 sqli_lab: "less-58"
