@@ -4,6 +4,10 @@ on:
   push:
     paths:
       - '_data/ai_learning.yml'
+      - '_data/ai_study.json'
+      - '_data/ai_journal.yml'
+      - 'assets/js/ai-lab.js'
+      - 'assets/lab/**'
       - '_includes/ai-*.html'
       - '_layouts/ai-*.html'
       - 'lab/**'

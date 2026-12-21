@@ -18,7 +18,7 @@ jobs:
       - name: Verify overview and relocated learning route
         run: |
           python - <<'PY'
-          import json, time, urllib.request, re
+          import time, urllib.request
           from playwright.sync_api import sync_playwright
           base = "https://why-ww.github.io"
           for attempt in range(20):
@@ -27,7 +27,7 @@ jobs:
                       home=r.read().decode()
                   with urllib.request.urlopen(base+"/lab/roadmap/?verify="+str(time.time()),timeout=15) as r:
                       route=r.read().decode()
-                  if 'overview-reference-v4' in home and 'route-reference-v4' in route and 'Shared gold palette v6' in home and 'data-progress-version="linked-v1"' in route and 'data-progress-version="linked-v1"' in home:
+                  if 'class="course course-llm"' in home and 'id="official-1-2"' in route:
                       break
               except Exception as error:
                   print("WAIT",str(error))
@@ -40,52 +40,46 @@ jobs:
               errors=[]
               header_signatures={}
               page.on("pageerror",lambda error: errors.append(str(error)))
-              for name,path in (("overview","/lab/"),("roadmap","/lab/roadmap/")):
+              for name,path in (("overview","/lab/"),("roadmap","/lab/roadmap/"),("llm","/lab/llm/")):
                   page.set_viewport_size({"width":1672,"height":941})
-                  page.goto(base+path+"?ui=v4-"+str(time.time()),wait_until="networkidle")
+                  page.goto(base+path+"?ui=lab-"+str(time.time()),wait_until="networkidle")
                   assert page.locator(".ai-site-nav").evaluate("(el)=>getComputedStyle(el).display")=="flex"
                   gold = page.locator(".ai-site-nav a[aria-current]").evaluate("(el)=>getComputedStyle(el).color")
                   assert gold == "rgb(211, 182, 119)", gold
                   print("GOLD",name,gold)
                   if name=="overview":
-                      assert page.locator(".ov-next").evaluate("(el)=>getComputedStyle(el).color") == gold
-                      assert page.locator(".ov-project-count").evaluate("(el)=>getComputedStyle(el).color") == gold
-                      assert page.locator(".ov-course").count()==3
-                      assert page.locator(".ov-project").count()==2
-                      assert re.fullmatch(r"\d+ / \d+",page.locator(".ov-project-count").inner_text().strip())
-                      assert re.fullmatch(r"\d+%",page.locator(".ov-progress-row > strong").inner_text())
-                      assert "monospace" in page.locator(".ov-project-count").evaluate("(el)=>getComputedStyle(el).fontFamily")
-                      assert page.locator(".ov-status > div").count()==4
-                      cards=page.locator(".ov-course").evaluate_all("(els)=>els.map(el=>el.getBoundingClientRect().toJSON())")
-                      print("HOME_GEOMETRY",json.dumps(cards))
-                      assert max(b["y"] for b in cards)-min(b["y"] for b in cards)<2
-                      page.locator('.ai-site-nav a').filter(has_text="学习路线").click()
-                      assert "/lab/roadmap/" in page.url
-                      assert page.locator(".reference-board").count()==1
-                      page.locator(".ref-back").click()
-                      assert page.locator(".ov-board").count()==1
+                      cards=page.locator(".course").evaluate_all("els=>els.map(el=>el.getBoundingClientRect().y)")
+                      assert len(cards)==2 and max(cards)-min(cards)<2
+                      assert page.locator(".course-art").evaluate_all("images=>images.every(i=>i.naturalWidth>0)")
+                      page.locator('[data-type="project"]').click()
+                      page.locator('#open-ui > summary').click()
+                      assert page.locator('#open-ui .task-detail').is_visible()
+                      page.locator('#open-ui .case-log summary').click()
+                      assert page.locator('#open-ui li:visible').count()==6
+                      page.locator('[data-type="official"]').click()
+                      assert page.locator('.ledger [data-kind="official"]:visible').count()==5
+                      page.locator('[data-type="all"]').click()
+                      page.locator('#open-ui').evaluate('el=>el.open=false')
+                  elif name=="roadmap":
+                      assert page.locator("#agent a").count()==10
+                      assert page.locator(".ref-experiment").count()==35
+                      assert page.locator(".ai-write-note").count()==35
+                      page.locator(".search-open").click()
+                      page.locator(".search-bar input").fill("1-2")
+                      page.locator('.search-list a[href$="#official-1-2"]').click()
+                      page.wait_for_selector("#official-1-2[open] .task-detail")
+                      page.locator("#official-1-2 > summary").click()
                   else:
-                      assert page.locator(".ref-next h2").evaluate("(el)=>getComputedStyle(el).color") == gold
-                      assert page.locator(".ref-chart-titles").evaluate("(el)=>getComputedStyle(el).fill") == gold
-                      assert page.locator(".ref-panel").count()==4
-                      assert page.locator(".ref-track-unit").count()==20
-                      assert page.locator(".ref-experiment").count() > 0
-                      assert page.locator(".ai-write-note").count() > 0
-                      assert page.locator("#agent").count()==1
-                      assert page.locator("#cs146s").count()==1
-                      assert page.locator("#infra").count()==1
-                      page.locator(".ref-primary").click()
-                      page.wait_for_function("document.getElementById('experiment-1').open")
-                      page.locator("#experiment-1").evaluate("(el)=>el.open=false")
-                      page.locator(".ref-search input").fill("Memory")
-                      assert page.locator(".ref-track-unit:visible").count()==1
-                      page.locator(".ref-search input").fill("")
+                      assert page.locator(".path-menu a").count()==6
+                      page.locator('.path-menu a[href="#attention"]').click()
+                      page.locator('.tokens button').filter(has_text="苹果").click()
+                      assert "30%" in page.locator(".weights output").inner_text()
                   for width in (1672,1440,1024,768,390):
                       page.set_viewport_size({"width":width,"height":941})
                       page.wait_for_timeout(200)
                       dimensions=page.evaluate("({width:innerWidth,scroll:document.documentElement.scrollWidth})")
-                      print("RENDER",name,json.dumps(dimensions))
-                      signature=page.evaluate("""() => ({height:document.querySelector('.ai-site-header').getBoundingClientRect().height,brand:getComputedStyle(document.querySelector('.ai-brand')).fontSize,labels:[...document.querySelectorAll('.ai-site-nav a')].map(x=>x.textContent),input:getComputedStyle(document.querySelector('.ref-search input')).height})""")
+                      print("RENDER",name,dimensions)
+                      signature=page.evaluate("""() => ({height:document.querySelector('.ai-site-header').getBoundingClientRect().height,brand:getComputedStyle(document.querySelector('.ai-brand')).fontSize,labels:[...document.querySelectorAll('.ai-site-nav a')].map(x=>x.textContent),input:getComputedStyle(document.querySelector('.search-open')).height})""")
                       if width in header_signatures:
                           assert header_signatures[width]==signature,"Headers differ"
                       else:

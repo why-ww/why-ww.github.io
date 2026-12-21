@@ -1,0 +1,85 @@
+{% assign item = include.task %}
+{% assign completed_at = '' %}
+{% assign note = '' %}
+{% case include.kind %}
+  {% when 'project' %}
+    {% assign anchor = item.id %}
+    {% assign kind = '项目实验' %}
+    {% assign glyph = 'box' %}
+    {% assign status = 'completed' %}
+    {% assign label = '已实测' %}
+    {% assign completed_at = item.date %}
+  {% when 'official' %}
+    {% assign anchor = 'official-' | append: item.id %}
+    {% assign kind = '官方实验' %}
+    {% assign glyph = 'flask' %}
+    {% assign status = 'not_started' %}
+    {% assign label = '未开始' %}
+    {% if review.official_done contains item.id %}
+      {% assign status = 'completed' %}
+      {% assign label = '已复现' %}
+      {% assign note = review.url %}
+    {% endif %}
+  {% when 'personal' %}
+    {% include ai-experiment-state.html experiment=item %}
+    {% assign anchor = item.anchor %}
+    {% assign kind = '个人练习' %}
+    {% assign glyph = 'code' %}
+    {% assign status = exp_state %}
+    {% assign label = exp_label %}
+    {% assign note = exp_note_url %}
+    {% if status == 'completed' %}{% assign completed_at = exp_completed_at %}{% endif %}
+{% endcase %}
+<details id="{{ anchor }}" class="task {{ status }}{% if include.kind == 'personal' %} ref-experiment{% endif %}" data-kind="{{ include.kind }}" data-state="{{ status }}" data-experiment-id="{{ item.id }}">
+  <summary>
+    <span class="task-icon"><svg class="icon"><use href="#i-{{ glyph }}"/></svg></span>
+    <span class="task-name"><strong>{{ item.title | escape }}</strong>
+      <small>{{ kind }}{% unless include.kind == 'project' %} {{ item.number | default: item.id }}<b>·</b>第 {{ course_unit.chapter }} 章{% endunless %}{% if completed_at and completed_at != '' %}<b>·</b><time>{{ completed_at }}</time>{% endif %}</small>
+    </span>
+    <span class="state">{{ label }}</span><svg class="icon chevron"><use href="#i-next"/></svg>
+  </summary>
+  <div class="task-detail">
+    <dl>
+    {% case include.kind %}
+      {% when 'project' %}
+        <dt>实验目标</dt><dd>{{ item.description }}</dd>
+        <dt>测试方法</dt><dd>{{ item.method }}</dd>
+        <dt>实测结果</dt><dd>{{ item.result }}</dd>
+        {% if item.cases %}
+        <dt>逐题结果</dt><dd><details class="case-log"><summary>查看 {{ item.cases.size }} 道原题的输出</summary>
+          <ol>{% for sample in item.cases %}<li><strong>{{ sample[0] }}</strong>{{ sample[1] }}</li>{% endfor %}</ol>
+        </details></dd>
+        {% endif %}
+        <dt>范例对照</dt><dd>{{ item.comparison }}</dd>
+        <dt>结论与局限</dt><dd>{{ item.conclusion }}</dd>
+      {% when 'official' %}
+        <dt>实验内容</dt><dd>{{ item.hint }}</dd>
+        <dt>观察重点</dt><dd>{{ item.observe | default: chapter_plan.focus }}</dd>
+        {% if item.record %}<dt>记录方式</dt><dd>{{ item.record }}</dd>{% endif %}
+        <dt>复现记录</dt><dd>{% if note and note != '' %}{{ review.official_results[item.id] | default: '已复现，输入与结果见本章验收笔记。' | escape }}{% else %}尚无复现记录。{% endif %}</dd>
+      {% when 'personal' %}
+        <dt>学习目标</dt><dd>{{ item.description }}</dd>
+        <dt>先读</dt><dd>{{ item.read }}</dd>
+        <dt>动手任务</dt><dd>{{ item.steps }}</dd>
+        <dt>验收标准</dt><dd>{{ item.check }}</dd>
+        {% if exp_post.result %}<dt>实践结果</dt><dd>{{ exp_post.result | escape }}</dd>{% elsif note and note != '' %}<dt>实践记录</dt><dd>过程与结果见关联学习笔记。</dd>{% endif %}
+    {% endcase %}
+    </dl>
+    {% unless include.kind == 'project' %}
+    <div class="task-actions">
+      {% if note and note != '' %}<a class="ai-experiment-note" href="{{ note | relative_url }}">查看学习笔记 →</a>{% endif %}
+      {% if include.kind == 'official' %}
+        <a href="{{ agent_stage.source_url }}/blob/{{ agent_stage.pdf_release }}/{{ item.path }}" target="_blank" rel="noopener">官方示例 ↗</a>
+        <a href="{{ '/lab/roadmap/' | relative_url }}#review-{{ course_unit.chapter }}">本章验收 →</a>
+      {% elsif page.ai_section == 'overview' %}
+        <a href="{{ '/lab/roadmap/' | relative_url }}#{{ anchor }}">进入练习 →</a>
+      {% else %}
+        {% include ai-note-link.html experiment=item %}
+        <a href="{{ agent_stage.reading_url | relative_url }}" target="_blank" rel="noopener">阅读教材 PDF ↗</a>
+        {% if item.chapter == 1 and forloop.index <= 3 %}<a href="#official-1-2">官方离线示例 →</a>{% endif %}
+        <a href="https://github.com/why-ww/why-ww.github.io/edit/main/_data/ai_learning.yml" target="_blank" rel="noopener">更新状态 ↗</a>
+      {% endif %}
+    </div>
+    {% endunless %}
+  </div>
+</details>

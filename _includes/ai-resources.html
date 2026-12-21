@@ -1,0 +1,9 @@
+<section class="panel resources" id="resources">
+  <div class="panel-head"><h2><svg class="icon"><use href="#i-book"/></svg>学习资源</h2></div>
+  <div class="resource-links">
+    {% for stage in site.data.ai_learning.stages %}
+    <div id="source-{{ stage.id }}">{% include ai-source-link.html stage=stage %}<a href="{{ '/lab/roadmap/' | relative_url }}#{{ stage.id }}">{{ stage.modules.size }} 个单元 · 查看路线 →</a></div>
+    {% endfor %}
+    <div><a href="{{ '/lab/python/' | relative_url }}">Python 基础 →</a><a href="{{ '/lab/research/' | relative_url }}">竞赛与研究 →</a></div>
+  </div>
+</section>

@@ -6,43 +6,77 @@ permalink: /lab/
 sitemap: false
 ---
 {% include ai-learning-summary.html %}
-<div class="ai-lab ov-board" data-ui-version="overview-reference-v4" data-progress-version="linked-v1">
-  <section class="ov-status ov-panel" aria-label="学习状态">
-    <div><span class="ov-label">当前阶段</span><h1>深入理解 AI Agent</h1><p>v3.1 · 读原理，复现官方实验，再独立实现。</p></div>
-    <div><span class="ov-label">下一步</span>{% if next_experiment %}<a class="ov-next" href="{{ '/lab/roadmap/' | relative_url }}#{{ next_experiment.anchor }}">第 {{ next_experiment.chapter }} 章 · 练习 {{ next_experiment.number }}</a><p>{{ next_experiment.title }}</p>{% else %}<a class="ov-next" href="{{ '/lab/roadmap/' | relative_url }}#projects">个人练习已完成</a><p>回看各章验收记录</p>{% endif %}</div>
-    <div><span class="ov-label">个人练习进度</span><div class="ov-progress-row"><span class="ov-progress-track"><i style="width:{{ experiments_percent }}%"></i></span><strong>{{ experiments_percent }}%</strong></div><p>已完成 {{ experiments_completed }} / {{ experiments_total }} 个练习</p></div>
-    <div><span class="ov-label">个人练习数</span><strong class="ov-project-count">{{ experiments_completed }} / {{ experiments_total }}</strong><p>{{ experiments_active }} 个进行中 · {{ experiments_pending }} 个待开始</p></div>
+{% assign journal = site.data.ai_journal %}
+{% assign reading = journal.agent %}
+{% assign lesson = journal.llm.topics | where: 'id', journal.llm.current | first %}
+{% assign last_date = journal.updated | date: '%Y-%m-%d' %}
+{% assign post_date = ai_posts.first.date | date: '%Y-%m-%d' %}
+{% if post_date and post_date > last_date %}{% assign last_date = post_date %}{% endif %}
+<div class="lab-home">
+  <div class="page-title"><h1>学习总览</h1><span><svg class="icon"><use href="#i-time"/></svg>更新于 <time>{{ last_date | date: '%Y.%m.%d' }}</time></span></div>
+  <section class="courses" id="knowledge" aria-label="当前学习进度">
+    <article class="course course-agent">
+      <img class="course-art" alt="" src="{{ '/assets/lab/agent.svg' | relative_url }}">
+      <div class="course-copy">
+        <span class="kicker">Agent 主线</span>
+        <h2><a href="{{ '/lab/roadmap/' | relative_url }}">深入理解 AI Agent</a></h2>
+        <p>第 {{ reading.chapter }} 章 <b>·</b> {{ reading.section }} {{ reading.topic }}</p>
+        <a class="bookmark" href="{{ agent_stage.reading_url | relative_url }}?page={{ reading.pdf_page }}" title="从标记页继续阅读" target="_blank" rel="noopener"><svg class="icon"><use href="#i-book"/></svg>已读至第 {{ reading.page }} 页 <span>PDF 第 {{ reading.pdf_page }} 页 ↗</span></a>
+      </div>
+      <div class="course-foot"><span>下一步<b>·</b>{{ reading.next }} 独立自检</span><a href="{{ '/lab/roadmap/' | relative_url }}#{{ reading.target }}">继续学习 <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    </article>
+    <article class="course course-llm">
+      <img class="course-art" alt="" src="{{ '/assets/lab/llm.svg' | relative_url }}">
+      <div class="course-copy">
+        <span class="kicker">LLM 基础</span>
+        <h2><a href="{{ '/lab/llm/' | relative_url }}">大语言模型原理</a></h2>
+        <p>专题 {{ lesson.number }} <b>·</b> {{ lesson.title }}</p>
+        <div class="bookmark"><svg class="icon"><use href="#i-note"/></svg>已学到 {{ journal.llm.latest }} <span>{{ lesson.status }}</span></div>
+      </div>
+      <div class="course-foot"><span>待复习<b>·</b>独立计算注意力权重</span><a href="{{ '/lab/llm/' | relative_url }}#{{ lesson.id }}">回顾笔记 <svg class="icon"><use href="#i-arrow"/></svg></a></div>
+    </article>
   </section>
-  <section class="study-strip" aria-label="分项进度">
-    <a href="{{ '/lab/roadmap/' | relative_url }}#experiments">官方精选实验 <strong>{{ official_done_total }} / {{ official_total }} 已复现</strong></a>
-    <a href="{{ '/lab/roadmap/' | relative_url }}#mastery">章节自评 <strong>{{ assessed }} / 10　·　Lv.3 及以上 {{ mastered }} 章</strong></a>
-    <a href="{{ '/lab/python/' | relative_url }}">补充学习 <strong>Python 基础 →</strong></a>
-    <a href="{{ '/lab/research/' | relative_url }}">独立项目 <strong>竞赛与研究 →</strong></a>
-  </section>
-  <section class="ov-courses" aria-label="学习课程">{% for stage in site.data.ai_learning.stages %}
-    <article class="ov-course ov-panel{% if forloop.first %} is-active{% endif %}" data-search="{{ stage.title }} {{ stage.topics | join: ' ' }}">
-      <div class="ov-course-top"><span>{% if forloop.first %}主线教材{% elsif stage.id == "cs146s" %}开发时选学{% else %}部署时选读{% endif %} · {{ stage.number }}</span><span class="ov-course-state"><i></i>{% if stage.id == "agent" and experiments_completed == experiments_total %}个人练习完成{% elsif stage.id == "agent" and experiments_completed > 0 %}学习中{% elsif stage.id == "agent" and experiments_active > 0 %}学习中{% else %}{{ stage.status }}{% endif %}</span></div>
-      <h2><a href="{{ '/lab/roadmap/' | relative_url }}#{{ stage.id }}">{{ stage.title }}</a></h2>
-      <p class="ov-course-description">{{ stage.description }}</p>
-      <div class="ov-course-meta"><span><svg><use href="#i-book"/></svg> {{ stage.modules.size }} 个学习单元</span><span><svg><use href="#i-file"/></svg> {{ stage.topics.size }} 个核心主题</span><span><svg><use href="#i-target"/></svg> {% if forloop.first %}{{ experiments_total }} 个练习{% else %}按需选读{% endif %}</span></div>
-      <h3>核心主题</h3><div class="ov-tags">{% for topic in stage.topics %}<a href="{{ '/lab/roadmap/' | relative_url }}#{{ stage.id }}">{{ topic }}</a>{% endfor %}</div>
-      <div class="ov-course-source" id="source-{{ stage.id }}"><span>课程来源</span>{% include ai-source-link.html stage=stage %}</div>
-    </article>{% endfor %}
-  </section>
-  <section class="ov-concepts ov-panel" id="knowledge"><div class="ov-concept-heading"><h2>Agent 基本功</h2><p>从一轮调用到可复现的对照实验</p></div><a href="{{ '/lab/roadmap/' | relative_url }}#chapter-1" class="ov-concept"><svg><use href="#i-file"/></svg><div><h3>Loop <span>执行循环</span></h3><p>追踪每轮输入、工具结果和停止原因</p></div></a><span class="ov-flow-arrow">→</span><a href="{{ '/lab/roadmap/' | relative_url }}#chapter-4" class="ov-concept"><svg><use href="#i-memory"/></svg><div><h3>Tools <span>工具调用</span></h3><p>校验参数并把结果送回下一轮</p></div></a><span class="ov-flow-arrow">→</span><a href="{{ '/lab/roadmap/' | relative_url }}#chapter-7" class="ov-concept"><svg><use href="#i-tools"/></svg><div><h3>Eval <span>效果评估</span></h3><p>对比答对题数、证据引用和运行成本</p></div></a></section>
-  <div class="ov-bottom">
-    <section class="ov-panel ov-logs" id="learning-log"><div class="ov-section-heading"><h2>学习日志</h2><label for="ov-log-filter" class="ov-filter"><select id="ov-log-filter"><option value="0">全部记录</option><option value="7">最近 7 天</option><option value="30">最近 30 天</option></select></label></div><div class="ov-log-scroll"><table class="ov-log-table"><thead><tr><th>日期</th><th>类型</th><th>标题</th><th>摘要</th></tr></thead><tbody>{% for post in ai_posts limit:7 %}<tr data-log-date="{{ post.date | date_to_xmlschema }}" data-search="{{ post.title | escape }}"><td>{{ post.date | date: "%Y-%m-%d" }}</td><td><span class="ov-log-type">学习</span></td><td><a href="{{ post.url | relative_url }}">{{ post.title | escape }}</a></td><td>{{ post.excerpt | strip_html | truncate:65 }}</td></tr>{% endfor %}
-    {% if ai_posts.size == 0 %}{% for experiment in board.experiments limit:8 %}<tr data-search="{{ experiment.title }}"><td>--</td><td><span class="ov-log-type">待记录</span></td><td><a href="{{ '/lab/roadmap/' | relative_url }}#{{ experiment.anchor }}">{{ experiment.title }}</a></td><td>{{ experiment.description }}</td></tr>{% endfor %}{% endif %}
-    </tbody></table><p id="ov-log-empty" class="ov-empty" hidden>这个时间范围内还没有已发布的学习日志。</p></div></section>
-    <section class="ov-panel ov-projects" id="projects"><div class="ov-section-heading"><h2>项目实践</h2><a href="{{ '/lab/roadmap/' | relative_url }}#projects">查看实践关联 →</a></div><div class="ov-project-list">
-      <article class="lab-main-project" data-search="SecAgent 信息安全智能体 独立研究 竞赛 论文">
-        <h3>SecAgent <span>信息安全智能体研究项目</span></h3>
-        <p>围绕自主决策、上下文、工具调用与系统评估，记录独立研究中的问题、实验依据和阶段成果。</p>
-        <a href="{{ '/lab/research/' | relative_url }}#secagent">进入研究记录 →</a>
-      </article>
-      <article class="ov-project" data-search="CTF Mentor Agent 工具调用 安全领域"><span class="ov-project-state"><i></i>实践方向</span><div class="ov-project-copy"><h3>CTF Mentor</h3><p>围绕 CTF 学习与复盘，连接上下文管理、分层提示和工具调用，让每一步实践留下可解释的过程。</p><div class="ov-tags"><span>Agent</span><span>工具调用</span><span>学习复盘</span><span>安全领域</span></div></div><div class="ov-project-action"><span>关联学习主题</span><strong>Context / Tools</strong><a href="{{ '/lab/roadmap/' | relative_url }}#projects">查看关联 ↗</a></div></article>
-      <article class="ov-project" data-search="Aemeth Agent 角色 记忆 语音"><span class="ov-project-state"><i></i>实践方向</span><div class="ov-project-copy"><h3>Aemeth Agent</h3><p>围绕角色一致性、长期记忆与语音交互，思考信息的保留、检索和更新方式，在已有项目中验证设计。</p><div class="ov-tags"><span>长期记忆</span><span>角色一致性</span><span>语音交互</span><span>API 集成</span></div></div><div class="ov-project-action"><span>关联学习主题</span><strong>Memory / Tools</strong><a href="{{ '/lab/roadmap/' | relative_url }}#knowledge">查看关联 ↗</a></div></article>
-    </div></section>
+  {% if experiments_active > 0 or experiments_completed > 0 %}
+  <div class="practice-progress">
+    <span>个人练习已完成 {{ experiments_completed }} / {{ experiments_total }} · {{ experiments_percent }}%</span>
+    {% if next_experiment %}<a href="{{ '/lab/roadmap/' | relative_url }}#{{ next_experiment.anchor }}">第 {{ next_experiment.chapter }} 章 · {{ next_experiment.number }} {{ next_experiment.title }} →</a>{% else %}<a href="{{ '/lab/roadmap/' | relative_url }}#mastery">个人练习已完成 · 查看自评 →</a>{% endif %}
   </div>
-  <details class="ov-resources" id="resources"><summary>资源收藏 · 教材与课程 ↗</summary><div>{% for stage in site.data.ai_learning.stages %}{% include ai-source-link.html stage=stage %}{% endfor %}</div></details>
+  {% endif %}
+  <div class="home-grid">
+    <section class="panel ledger" id="experiments" aria-labelledby="task-title">
+      <div class="panel-head">
+        <h2 id="task-title"><svg class="icon"><use href="#i-flask"/></svg>实验记录</h2>
+        <label class="status-filter" hidden><svg class="icon"><use href="#i-filter"/></svg>
+          <select aria-label="按实验状态筛选"><option value="all">全部状态</option><option value="completed">已完成</option><option value="in_progress">进行中</option><option value="not_started">未开始</option></select>
+        </label>
+      </div>
+      <div class="filters" role="group" aria-label="按类型筛选" hidden>
+        <button data-type="all" aria-pressed="true">全部</button>
+        <button data-type="project" aria-pressed="false">项目实验 <span>{{ journal.projects.size }}</span></button>
+        <button data-type="official" aria-pressed="false">官方实验 <span>{{ official_done_total }}/{{ official_total }}</span></button>
+        <button data-type="personal" aria-pressed="false">个人练习 <span>{{ experiments_completed }}/{{ experiments_total }}</span></button>
+      </div>
+      <div class="task-list">
+        {% for project in journal.projects %}{% include ai-task.html kind="project" task=project %}{% endfor %}
+        {% for course_unit in agent_stage.modules %}
+          {% include ai-review-state.html number=course_unit.chapter %}
+          {% for lab in chapter_plan.labs %}{% include ai-task.html kind="official" task=lab %}{% endfor %}
+          {% assign exercises = board.experiments | where: 'chapter', course_unit.chapter %}
+          {% for exercise in exercises %}{% include ai-task.html kind="personal" task=exercise %}{% endfor %}
+        {% endfor %}
+      </div>
+      <p class="empty" role="status" hidden>没有符合当前筛选条件的记录。<button type="button">清除筛选</button></p>
+      <button class="show-all" hidden></button>
+    </section>
+    {% include ai-journal.html %}
+  </div>
+  <section class="panel resources" id="projects">
+    <div class="panel-head"><h2><svg class="icon"><use href="#i-box"/></svg>项目实践</h2><a href="{{ '/lab/roadmap/' | relative_url }}#projects">查看里程碑 →</a></div>
+    <div class="resource-links projects">
+      <div><a href="{{ '/lab/research/' | relative_url }}#secagent">SecAgent →</a><span>信息安全智能体与系统评估</span></div>
+      <div><a href="{{ '/lab/roadmap/' | relative_url }}#chapter-4">CTF Mentor →</a><span>学习复盘中的上下文与工具调用</span></div>
+      <div><a href="{{ '/lab/roadmap/' | relative_url }}#chapter-3">Aemeath →</a><span>长期记忆、偏好检索与语音交互</span></div>
+    </div>
+  </section>
+  {% include ai-resources.html %}
 </div>

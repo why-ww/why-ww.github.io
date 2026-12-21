@@ -1,0 +1,22 @@
+<section class="panel journal" id="learning-log" aria-labelledby="log-title">
+  <div class="panel-head">
+    <h2 id="log-title"><svg class="icon"><use href="#i-history"/></svg>学习足迹</h2>
+    <select id="ov-log-filter" aria-label="学习记录时间" hidden><option value="0">全部时间</option><option value="7">最近 7 天</option><option value="30">最近 30 天</option></select>
+  </div>
+  <div class="timeline">
+    {% for entry in journal.entries %}
+    <a href="{{ entry.url | relative_url }}" data-log-date="{{ entry.date }}" data-track="{{ entry.track }}">
+      <small><time>{{ entry.date | date: '%m.%d' }}</time>{{ entry.track }}</small>
+      <strong>{{ entry.title }}</strong><span>{{ entry.detail }}</span>
+    </a>
+    {% endfor %}
+    {% for post in ai_posts %}
+    <a href="{{ post.url | relative_url }}" data-log-date="{{ post.date | date_to_xmlschema }}" data-track="笔记">
+      <small><time>{{ post.date | date: '%m.%d' }}</time>学习笔记</small>
+      <strong>{{ post.title | escape }}</strong><span>{{ post.excerpt | strip_html | truncate: 50 | escape }}</span>
+    </a>
+    {% endfor %}
+  </div>
+  <p class="empty" hidden>这段时间没有学习记录。</p>
+  <button class="show-all" hidden></button>
+</section>

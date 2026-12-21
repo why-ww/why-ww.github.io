@@ -4,7 +4,7 @@ stages:
   - id: agent
     number: "01"
     title: "深入理解 AI Agent"
-    status: "准备开始"
+    status: "学习中"
     description: "每章先看原理和官方实验，再做个人练习。把执行循环、上下文和评估方法用于自己的研究项目。"
     topics: [执行循环, 上下文, 工具调用, 评估]
     source_label: "教材仓库"

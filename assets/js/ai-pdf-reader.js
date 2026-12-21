@@ -226,6 +226,12 @@ if (root) {
       await app.open(args);
       await app.pdfViewer.firstPagePromise;
       if (ticket !== sequence) return;
+      const requested = Number(new URLSearchParams(location.search).get("page"));
+      if (!hasDocument && Number.isInteger(requested) && requested > 0 && requested <= app.pagesCount) {
+        await app.pdfViewer.pagesPromise;
+        if (ticket !== sequence) return;
+        app.page = requested;
+      }
       handle = nextHandle;
       fileName = localFile?.name || defaultName;
       version = localFile ? { size: localFile.size, modified: localFile.lastModified } : null;

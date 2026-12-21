@@ -1,20 +1,53 @@
-<header class="ai-site-header" data-header-version="shared-v5">
+<svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true" width="0" height="0">
+  <symbol id="i-stack" viewBox="0 0 24 24"><path d="m1 7 11-5 11 5-11 5zM1 12l11 5 11-5M1 17l11 5 11-5"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6C9 4 5 4 2 5v14c3-1 7-1 10 1 3-2 7-2 10-1V5c-3-1-7-1-10 1v14"/></symbol>
+  <symbol id="i-flask" viewBox="0 0 24 24"><path d="M9 3h6m-5 0v7l-6 9a1.4 1.4 0 0 0 1 2h14a1.4 1.4 0 0 0 1-2l-6-9V3M7 15h10"/></symbol>
+  <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10-10 5 5-5 5M14 4l-4 16"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="m9 6 6 6-6 6"/></symbol>
+  <symbol id="i-arrow" viewBox="0 0 24 24"><path d="M4 12h16m-6-6 6 6-6 6"/></symbol>
+  <symbol id="i-time" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-history" viewBox="0 0 24 24"><path d="M3 4v5h5m-5 0a9 9 0 1 1 .5 7M12 7v5l3 2"/></symbol>
+  <symbol id="i-filter" viewBox="0 0 24 24"><path d="M3 7h4m4 0h10M3 17h10m4 0h4"/><circle cx="9" cy="7" r="2"/><circle cx="15" cy="17" r="2"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m16 16 5 5"/></symbol>
+  <symbol id="i-back" viewBox="0 0 24 24"><path d="M4 12h16M10 6l-6 6 6 6"/></symbol>
+  <symbol id="i-box" viewBox="0 0 24 24"><path d="m12 2 9 5v10l-9 5-9-5V7zM3 7l9 5 9-5m-9 5v10m-4.5-17.5 9 5"/></symbol>
+  <symbol id="i-note" viewBox="0 0 24 24"><path d="M6 3h13v18H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zm-2 15a2 2 0 0 1 2-2h13M9 8h6m-6 4h4"/></symbol>
+</svg>
+<a class="skip" href="#main-content">跳到正文</a>
+<header class="ai-site-header">
   <div class="ai-shell ai-header-inner">
-    <a class="ai-brand" href="{{ '/lab/' | relative_url }}">AI 工程学习实验室</a>
-    <nav class="ai-site-nav" aria-label="AI 学习区导航">
+    <a class="ai-brand" href="{{ '/lab/' | relative_url }}"><svg class="icon"><use href="#i-stack"/></svg>AI 工程学习实验室</a>
+    <nav class="ai-site-nav" aria-label="实验室导航">
       <a href="{{ '/lab/' | relative_url }}"{% if page.ai_section == 'overview' %} aria-current="page"{% endif %}>学习总览</a>
-      <a href="{{ '/lab/roadmap/' | relative_url }}"{% if page.ai_section == 'roadmap' %} aria-current="page"{% endif %}>学习路线</a>
-      <a href="{{ '/lab/python/' | relative_url }}"{% if page.ai_section == 'python' %} aria-current="page"{% endif %}>Python 基础</a>
-      <a href="{{ '/lab/#projects' | relative_url }}">项目实践</a>
-      <a href="{{ '/lab/research/' | relative_url }}"{% if page.ai_section == 'research' %} aria-current="page"{% endif %}>竞赛与研究</a>
-      <a href="{{ '/lab/#learning-log' | relative_url }}">知识笔记</a>
-      <a href="{{ '/lab/#resources' | relative_url }}">资源收藏</a>
+      <a href="{{ '/lab/roadmap/' | relative_url }}"{% if page.ai_section == 'roadmap' %} aria-current="page"{% endif %}>Agent 路线</a>
+      <a href="{{ '/lab/llm/' | relative_url }}"{% if page.ai_section == 'llm' %} aria-current="page"{% endif %}>LLM 基础</a>
+      <a href="{{ '/lab/#experiments' | relative_url }}">实验记录</a>
+      <a href="{{ '/lab/#resources' | relative_url }}">学习资源</a>
     </nav>
-    <form class="ref-search" role="search">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5"/></svg>
-      <input type="search" aria-label="搜索课程、笔记或主题" placeholder="搜索课程、笔记或主题…" autocomplete="off">
-      <output aria-live="polite"></output>
-    </form>
-    <a class="ai-blog-home" href="{{ '/' | relative_url }}" aria-label="返回博客主页">返回博客 ↗</a>
+    <button class="search-open" aria-label="搜索实验室" aria-haspopup="dialog" hidden><svg class="icon"><use href="#i-search"/></svg><span>搜索</span><kbd>/</kbd></button>
+    <a class="ai-blog-home" href="{{ '/' | relative_url }}"><svg class="icon"><use href="#i-back"/></svg>返回博客</a>
   </div>
 </header>
+<dialog class="search-dialog" aria-label="搜索实验室">
+  <div class="search-bar"><svg class="icon"><use href="#i-search"/></svg>
+    <input type="search" aria-label="搜索章节、笔记和实验" placeholder="搜索章节、笔记和实验" autofocus>
+    <button type="button" aria-label="关闭搜索">Esc</button>
+  </div>
+  <output aria-live="polite"></output>
+  <div class="search-list">
+    {% for topic in site.data.ai_journal.llm.topics %}<a href="{{ '/lab/llm/' | relative_url }}#{{ topic.id }}" data-terms="{{ topic.lead }} {{ topic.text | escape }} {{ topic.example | escape }}"><small>LLM 基础 · {{ topic.questions }}</small>{{ topic.title }}</a>{% endfor %}
+    <a href="{{ '/lab/roadmap/' | relative_url }}#{{ site.data.ai_journal.agent.target }}"><small>Agent · {{ site.data.ai_journal.agent.next }}</small>{{ site.data.ai_journal.agent.topic }}</a>
+    {% for stage in site.data.ai_learning.stages %}
+      {% for unit in stage.modules %}
+        <a href="{{ '/lab/roadmap/' | relative_url }}#{{ stage.id }}-unit-{{ forloop.index }}" data-terms="{{ unit.output }} {{ unit.description }}{% if unit.chapter == 3 %} Memory{% endif %}"><small>{{ stage.title }}{% if unit.chapter %} · 第 {{ unit.chapter }} 章{% endif %}</small>{{ unit.title }}</a>
+      {% endfor %}
+    {% endfor %}
+    {% for project in site.data.ai_journal.projects %}<a href="{{ '/lab/' | relative_url }}#{{ project.id }}" data-terms="{{ project.description | escape }} {{ project.method | escape }}"><small>项目实验</small>{{ project.title }}</a>{% endfor %}
+    {% for plan in site.data.ai_study.chapters %}{% for lab in plan.labs %}<a href="{{ '/lab/roadmap/' | relative_url }}#official-{{ lab.id }}" data-terms="{{ lab.hint | escape }}"><small>官方实验 · {{ lab.id }}</small>{{ lab.title }}</a>{% endfor %}{% endfor %}
+    {% for task in site.data.ai_learning.dashboard.experiments %}<a href="{{ '/lab/roadmap/' | relative_url }}#{{ task.anchor }}" data-terms="{{ task.steps | escape }} {{ task.read | escape }} {{ task.description | escape }}"><small>个人练习 · {{ task.number }}</small>{{ task.title }}</a>{% endfor %}
+    {% for topic in site.data.ai_study.python %}<a href="{{ '/lab/python/' | relative_url }}#{{ topic.id }}" data-terms="{{ topic.explain | escape }} {{ topic.task | escape }}"><small>Python 基础</small>{{ topic.title }}</a>{% endfor %}
+    <a href="{{ '/lab/#projects' | relative_url }}"><small>项目实践</small>Aemeath · CTF Mentor</a>
+    <a href="{{ '/lab/research/' | relative_url }}"><small>竞赛与研究</small>SecAgent</a>
+    {% for post in site.posts %}{% if post.tags contains 'ai-learning' or post.tags contains 'ai-research' %}<a href="{{ post.url | relative_url }}"><small>学习笔记</small>{{ post.title | escape }}</a>{% endif %}{% endfor %}
+  </div>
+</dialog>

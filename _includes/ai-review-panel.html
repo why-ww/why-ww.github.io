@@ -1,5 +1,5 @@
 <section class="study-review" id="review-{{ course_unit.chapter }}">
-  <h4>04　章节验收</h4>
+  <h4>章节验收</h4>
   <p>{{ chapter_plan.check }}</p>
   <p class="study-personal">个人练习 {{ unit_done }} / {{ unit_tasks.size }}　·　官方选做 {{ official_count }} / {{ chapter_plan.labs.size }}　·　{% if mastery > 0 %}Lv.{{ mastery }} {% endif %}{{ site.data.ai_study.levels[mastery] }}</p>
   {% if review %}
@@ -16,6 +16,9 @@ ai_section: roadmap
 review_chapter: {{ course_unit.chapter }}
 mastery_level: 0
 official_done: []
+# 如需在实验详情直接显示结果，可取消下面两行的注释并替换示例。
+# official_results:
+#   "{{ chapter_plan.labs.first.id }}": "输入、实测结果和观察到的差异"
 # 等级 0 未自评，1 已理解，2 已复现，3 已掌握，4 可独立实现
 # 只填已复现的编号，可选 {% for lab in chapter_plan.labs %}"{{ lab.id }}" {% endfor %}
 ---

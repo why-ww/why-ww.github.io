@@ -1,0 +1,52 @@
+---
+layout: ai-lab
+title: LLM 基础
+ai_section: llm
+permalink: /lab/llm/
+sitemap: false
+---
+{% assign journal = site.data.ai_journal %}
+{% assign llm = journal.llm %}
+<header class="path-header">
+  <div><a href="{{ '/lab/' | relative_url }}">← 学习总览</a><h1>大语言模型原理</h1><p>LLM 基础 <b>·</b> {{ llm.topics.size }} 个专题 <b>·</b> 手算与理论自检</p></div>
+  <a class="gold-button" href="{{ '/lab/roadmap/' | relative_url }}#{{ journal.agent.target }}">接回 Agent · {{ journal.agent.next }} →</a>
+</header>
+<div class="path-grid llm-grid">
+  <nav class="panel path-menu" aria-label="LLM 专题目录">
+    <h2>专题目录 <small>按知识点</small></h2>
+    {% for topic in llm.topics %}
+      <a href="#{{ topic.id }}"{% if topic.id == llm.current %} class="current"{% endif %}><span>{{ topic.number }}</span>{{ topic.title }}{% if topic.id == llm.current %}<i>最近</i>{% endif %}</a>
+    {% endfor %}
+  </nav>
+  <div class="chapter-stack">
+    {% for topic in llm.topics %}
+      <details class="panel lab-chapter" id="{{ topic.id }}"{% if topic.id == llm.current %} open{% endif %}>
+        <summary class="chapter-head">
+          <span>{{ topic.number }}</span><strong>{{ topic.title }}</strong><small>{{ topic.status }}</small>
+          <svg class="icon chevron"><use href="#i-next"/></svg>
+        </summary>
+        <div class="chapter-body">
+          {% if topic.questions %}<small>{{ topic.questions }}</small>{% endif %}
+          <h3>{{ topic.lead }}</h3>
+          <p>{{ topic.text }}</p>
+          {% if topic.example %}<p class="worked">{{ topic.example }}</p>{% endif %}
+          {% if topic.id == 'attention' %}
+            <div class="weights" id="q-014">
+              <h3>Q-014 · 句号位置的注意力</h3>
+              <p>把“我买了苹果手机。”分成下面五个位置。假设匹配分数已经缩放并取过指数，选择一个位置，查看句号分给它的权重。</p>
+              <div class="tokens" role="group" aria-label="选择参考位置">
+                {% assign words = '我,买了,苹果,手机,。' | split: ',' %}
+                {% assign values = '1,1,3,4,1' | split: ',' %}
+                {% for word in words %}<button type="button" value="{{ values[forloop.index0] }}" aria-pressed="{% if word == '手机' %}true{% else %}false{% endif %}"><span>{{ word }}</span>{{ values[forloop.index0] }}</button>{% endfor %}
+              </div>
+              <output aria-live="polite">“手机”的权重为 4 ÷ (1 + 1 + 3 + 4 + 1) = 40%</output>
+              <p>这里直接用指数值除以总和。这组数与 Q-015 的点积例子相互独立。40% 表示这个注意力头汇总信息时的权重，不能用来预测下一个词元是“手机”的概率。</p>
+            </div>
+          {% endif %}
+          <section class="question"><small>独立自检</small><p>{{ topic.check }}</p></section>
+          {% if topic.id == llm.current %}<a href="{{ '/lab/roadmap/' | relative_url }}#{{ journal.agent.target }}">回到 §1.1 · {{ journal.agent.prompt }} →</a>{% endif %}
+        </div>
+      </details>
+    {% endfor %}
+  </div>
+</div>

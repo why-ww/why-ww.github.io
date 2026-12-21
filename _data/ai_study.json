@@ -9,12 +9,16 @@
         {
           "id": "1-2",
           "title": "离线回放一次工具调用",
+          "observe": "把模型发出的请求、程序拿到的工具返回和下一轮模型输入并排比较。检查工具返回的内容有没有进入下一轮输入。",
+          "record": "按轮次记录动作、返回值和停止原因，注明使用离线回放。",
           "path": "chapter1/web-search-agent/README.md",
           "hint": "先看 offline-demo。对照一次请求、返回和下一轮输入，无需密钥。"
         },
         {
           "id": "1-1",
           "title": "上下文消融",
+          "observe": "固定任务，先记录完整输入下的回答。只移除一条工具结果，预测模型还能依据哪些事实，再对比两次输出。",
+          "record": "保留删除前后的输入差异、预测与实测，标明哪些结论失去了依据。",
           "path": "chapter1/context/README.md",
           "hint": "同一道题移除一个输入，观察结果和原先预测是否一致。"
         }
@@ -30,12 +34,14 @@
           "id": "2-3",
           "title": "缓存与前缀复用",
           "path": "chapter2/kv-cache/README.md",
+          "observe": "在两次请求里标注相同前缀与首次变化的位置，分开记录输入长度和实际缓存命中量。",
           "hint": "比较两个请求实际复用的前缀长度。"
         },
         {
           "id": "2-10",
           "title": "上下文压缩",
           "path": "chapter2/context-compression/README.md",
+          "observe": "先列出原始记录中的人物、时间和结论，逐项对照摘要，把遗漏和新增的说法分别标出来。",
           "hint": "选一条原始记录，核对摘要保留的事实。"
         }
       ]
@@ -50,12 +56,14 @@
           "id": "4-1",
           "title": "工具发现与选择",
           "path": "chapter4/active-tool-discovery/README.md",
+          "observe": "写下任务需要的能力、发现的候选工具和最终选择。标明选择依据来自哪一条工具说明。",
           "hint": "从项目记录中找一次选择工具的依据。"
         },
         {
           "id": "4-3",
           "title": "比较多模态输入方式",
           "path": "chapter4/multimodal-agent/README.md",
+          "observe": "对同一张图提出相同问题，分别记录不同输入方式能还原的标签、数字和空间关系。",
           "hint": "看同一份图表经不同输入方式后丢失了哪些信息。"
         }
       ]
@@ -70,12 +78,14 @@
           "id": "7-1",
           "title": "任务评分器",
           "path": "chapter7/tau2-bench-eval/README.md",
+          "observe": "取一条失败记录，把任务目标、实际操作、最终状态和得分并排放，找到导致扣分的条件。",
           "hint": "从一条失败记录反推评分器检查了哪些条件。"
         },
         {
           "id": "7-4",
           "title": "记忆系统评估",
           "path": "chapter7/user-memory-system-evaluation/README.md",
+          "observe": "挑一个需要历史信息的问题，核对记忆是否保存、检索到并进入回答。标出最先缺失的一步。",
           "hint": "找出一次记忆缺失怎样影响最后得分。"
         }
       ]
@@ -90,12 +100,14 @@
           "id": "3-5",
           "title": "关键词检索",
           "path": "chapter3/sparse-embedding/README.md",
+          "observe": "保留同一份资料，对比原词与同义改写的查询。记录目标文档是否命中以及它的排名。",
           "hint": "观察原词匹配的效果。"
         },
         {
           "id": "3-6",
           "title": "检索与重排",
           "path": "chapter3/retrieval-pipeline/README.md",
+          "observe": "保存候选合并前后的列表和重排结果。看正确资料是否已在候选中，再判断重排改善了什么。",
           "hint": "比较合并候选前后的第一名。"
         }
       ]
@@ -110,12 +122,14 @@
           "id": "5-1",
           "title": "服务中断与恢复",
           "path": "chapter5/provider-failover/README.md",
+          "observe": "以一次中断为分界，记录切换前的最后一个成功步骤和恢复后的第一个步骤，检查重复执行。",
           "hint": "查看切换服务前保留了哪些状态。"
         },
         {
           "id": "5-4",
           "title": "用代码处理逻辑题",
           "path": "chapter5/code-for-logic/README.md",
+          "observe": "选一道约束题，把原文条件逐条对应到代码的检查条件。试一个不合格的答案，确认是哪条约束排除了它。",
           "hint": "标注哪些约束由模型解释，哪些由程序验证。"
         }
       ]
@@ -130,12 +144,14 @@
           "id": "6-1",
           "title": "事件触发",
           "path": "chapter6/agent-with-event-trigger/README.md",
+          "observe": "按时间排列触发事件、任务创建和执行结果，检查能否从一条结果追溯到最初的事件。",
           "hint": "看一条定时事件如何变成任务。"
         },
         {
           "id": "6-3",
           "title": "运行时修改要求",
           "path": "chapter6/astra-async-steering/README.md",
+          "observe": "记录追加要求前后的任务清单。标出新增、保留和应取消的操作，核对最终结果。",
           "hint": "比较新旧条件，找出不再适用的结果。"
         }
       ]
@@ -150,12 +166,14 @@
           "id": "9-1",
           "title": "轨迹核验",
           "path": "chapter9/trajectory-verifier/README.md",
+          "observe": "把回答中的操作声明逐一对应到执行记录和最后状态，标出找不到依据的声明。",
           "hint": "找到一次回答与实际状态不符的位置。"
         },
         {
           "id": "9-3",
           "title": "提示更新与验证",
           "path": "chapter9/prompt-auto-optimization/README.md",
+          "observe": "给旧提示和新提示相同的输入与评分规则。把开发样本、保留样本的得分和退步题分别列出。",
           "hint": "比较新提示在开发样本和保留样本上的差别。"
         }
       ]
@@ -170,12 +188,14 @@
           "id": "10-1",
           "title": "角色交接",
           "path": "chapter10/multi-role-transfer/README.md",
+          "observe": "在角色切换处停下，列出交接前后的可见消息，检查任务目标、约束和证据是否都被保留。",
           "hint": "核对移交前后各自看到的材料。"
         },
         {
           "id": "10-2",
           "title": "协作翻译",
           "path": "chapter10/book-translation/README.md",
+          "observe": "选一个跨章节术语，对照术语表更新前后的译文，记录哪些段落同步了变化，哪些仍不一致。",
           "hint": "追踪一次术语变动如何影响多章。"
         }
       ]
@@ -190,12 +210,14 @@
           "id": "8-17",
           "title": "提前结束与偏好反馈",
           "path": "chapter8/premature-completion-dpo/README.md",
+          "observe": "标出任务要求的最后一步，比较过早结束和完整回答之间的差异，写出偏好判断的理由。",
           "hint": "分析一次过早收尾的样本。"
         },
         {
           "id": "8-9",
           "title": "推理蒸馏",
           "path": "chapter8/cot-distillation/README.md",
+          "observe": "对同一输入比较两份输出。分开检查答案与可验证的中间步骤，再用一道同类新题检查能否迁移。",
           "hint": "对照教师示范和学生结果，辨别学到了什么。"
         }
       ]
